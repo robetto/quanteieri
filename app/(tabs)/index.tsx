@@ -1,22 +1,75 @@
-import { Link } from "expo-router";
-import { Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import ListHeading from "@/components/ListHeading";
+import SubscriptionCard from "@/components/SubscriptionCard";
+import UpcomingSubscriptionCard from "@/components/UpcomingSubscriptionCard";
+import { HOME_BALANCE, HOME_SUBSCRIPTIONS, HOME_USER, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
+import { icons } from "@/constants/icons";
+import images from "@/constants/images";
+import { formatCurrency } from "@/lib/utils";
+import dayjs from "dayjs";
+import { styled } from "nativewind";
+import { useState } from "react";
+import { FlatList, Image, Text, View } from "react-native";
+import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
+
+const SafeAreaView = styled(RNSafeAreaView);
 
 export default function App() {
+  const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
   return (
-    <SafeAreaView>
-      <View className="flex-1 items-center justify-center bg-background">
-        <Text className="text-xl font-bold text-success">
-          Welcome to Nativewind!
-        </Text>
-        <Link href="/onboarding" className="bg-primary color-white p-5">Onboarding</Link>
-        <Link href="/(auth)/login" className="bg-primary color-white p-5">Login</Link>
-        <Link href="/(auth)/registrazione" className="bg-primary color-white p-5">Registrazione</Link>
-        <Link href="/(tabs)/subscriptions" className="bg-primary color-white p-5">Subscriptions</Link>
-        <Link href="/(tabs)/insights" className="bg-primary color-white p-5">Insights</Link>
-        <Link href="/(tabs)/settings" className="bg-primary color-white p-5">Settings</Link>
-        <Link href={{ pathname: "/(tabs)/subscriptions/[id]", params: { id: "1" } }} className="bg-primary color-white p-5">Subscription Detail</Link>
-      </View>
-    </SafeAreaView>
+    <SafeAreaView className="flex-1 bg-background p-5">
+      <FlatList
+        ListHeaderComponent={() => (
+          <>
+            <View className="home-header">
+              <View className="home-user">
+                <View className="home-user-info">
+                  <Image source={images.avatar} className="home-avatar" />
+                  <Text className="home-user-name">{HOME_USER.name}</Text>
+                </View>
+                <Image source={icons.add} className="home-add-icon" />
+              </View>
+            </View>
+
+            <View className="home-balance-card">
+              <Text className="home-balance-label">Saldo attuale</Text>
+              <View className="home-balance-row">
+                <Text className="home-balance-amount">{formatCurrency(HOME_BALANCE.amount)}</Text>
+                <Text className="home-balance-date">{dayjs(HOME_BALANCE.nextRenewalDate).format("MM/DD")}</Text>
+              </View>
+            </View>
+
+            <View className="mb-5">
+              <ListHeading title="Prossimi abbonamenti" />
+              <FlatList
+                data={UPCOMING_SUBSCRIPTIONS}
+                renderItem={({ item }) => <UpcomingSubscriptionCard {...item} />}
+                keyExtractor={(item) => item.id}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                ListEmptyComponent={<Text className="home-empty-state">Nessun abbonamento</Text>}
+              />
+            </View>
+
+
+            <ListHeading title="Tutti gli abbonamenti" />
+          </>
+        )}
+        data={HOME_SUBSCRIPTIONS}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <SubscriptionCard
+            key={item.id}
+            {...item}
+            expanded={expandedSubscriptionId === item.id}
+            onPress={() => setExpandedSubscriptionId((currentId) => (currentId === item.id ? null : item.id))} />
+        )}
+        extraData={expandedSubscriptionId}
+        ItemSeparatorComponent={() => <View className="h-4" />}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={<Text className="home-empty-state">Nessun abbonamento</Text>}
+        contentContainerClassName="pb-20"
+      />
+
+    </SafeAreaView >
   );
 }
