@@ -1,33 +1,41 @@
 import ListHeading from "@/components/ListHeading";
 import SubscriptionCard from "@/components/SubscriptionCard";
 import UpcomingSubscriptionCard from "@/components/UpcomingSubscriptionCard";
-import { HOME_BALANCE, HOME_SUBSCRIPTIONS, HOME_USER, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
+import { HOME_BALANCE, HOME_SUBSCRIPTIONS, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
 import { icons } from "@/constants/icons";
-import images from "@/constants/images";
 import { formatCurrency } from "@/lib/utils";
+import { useClerk, useUser } from "@clerk/expo";
 import dayjs from "dayjs";
 import { styled } from "nativewind";
 import { useState } from "react";
-import { FlatList, Image, Text, View } from "react-native";
+import { Alert, FlatList, Image, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
 export default function App() {
+  const { user } = useUser();
+  const { signOut } = useClerk();
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
+
+  const handleSignOut = () => {
+    Alert.alert("Sign Out", "Sei sicuro di voler uscire?", [
+      { text: "Annulla", style: "cancel" },
+      { text: "Esci", style: "destructive", onPress: () => signOut() },
+    ]);
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-background p-5">
       <FlatList
         ListHeaderComponent={() => (
           <>
             <View className="home-header">
-              <View className="home-user">
-                <View className="home-user-info">
-                  <Image source={images.avatar} className="home-avatar" />
-                  <Text className="home-user-name">{HOME_USER.name}</Text>
-                </View>
-                <Image source={icons.add} className="home-add-icon" />
-              </View>
+              <TouchableOpacity onPress={handleSignOut} className="home-user">
+                <Image source={{ uri: user?.imageUrl }} className="home-avatar" />
+                <Text className="home-user-name">{user?.firstName || user?.emailAddresses[0].emailAddress.split('@')[0]}</Text>
+              </TouchableOpacity>
+              <Image source={icons.add} className="home-add-icon" />
             </View>
 
             <View className="home-balance-card">
