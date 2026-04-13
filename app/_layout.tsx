@@ -56,15 +56,13 @@ export default function RootLayout() {
     }
   }, [fontsLoaded]);
 
-  if (!fontsLoaded) {
-    return null;
-  }
-
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-      <ClerkLoaded>
-        <Stack screenOptions={{ headerShown: false }} />
-      </ClerkLoaded>
+      {!fontsLoaded ? null : (
+        <ClerkLoaded>
+          <Stack screenOptions={{ headerShown: false }} />
+        </ClerkLoaded>
+      )}
     </ClerkProvider>
   );
 }
