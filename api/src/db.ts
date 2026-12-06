@@ -60,6 +60,21 @@ const MIGRATIONS: string[] = [
   ALTER TABLE entries DROP COLUMN icons;
   ALTER TABLE entries DROP COLUMN note;
   `,
+  // Premi: i giorni in cui l'utente ha aperto il sito o l'app, e i premi già ottenuti.
+  `
+  CREATE TABLE visits (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    date    TEXT NOT NULL,
+    PRIMARY KEY (user_id, date)
+  ) WITHOUT ROWID;
+
+  CREATE TABLE awards (
+    user_id   TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    key       TEXT NOT NULL,
+    earned_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, key)
+  ) WITHOUT ROWID;
+  `,
 ];
 
 export type DB = Database.Database;

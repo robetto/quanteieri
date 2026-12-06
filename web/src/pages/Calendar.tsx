@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
 import DayEditor, { type Box } from '../components/DayEditor'
 import { api } from '../lib/api'
+import { refreshAwards } from '../lib/awards'
 import {
   GRID_WEEKS, WEEKDAYS, addMonths, clampMonth, isEditable, monthGrid, monthLabel, monthLimits, monthOf, monthRange, today, weekdayOf,
 } from '../lib/dates'
@@ -98,6 +99,8 @@ export default function Calendar() {
 
   /** Aggiorna (o toglie, con null) la voce di un giorno dopo il salvataggio. */
   function update(date: string, entry: Entry | null) {
+    // Un giorno salvato può far scattare un premio.
+    if (entry) void refreshAwards()
     setLoaded((prev) => {
       if (!prev || prev.month !== monthOf(date)) return prev
       const next = { ...prev.entries }

@@ -63,4 +63,7 @@ export const settingsBody = z
   .record(z.string(), z.unknown())
   .refine((v) => JSON.stringify(v).length <= 10_000, "impostazioni troppo grandi");
 
+/** Il giorno, nel fuso di chi usa il sito, in cui è stato aperto. */
+export const visitBody = z.object({ date: isoDate });
+
 export const dateParam = z.object({ date: isoDate });

@@ -6,6 +6,7 @@ import { requireAuth } from "./auth.js";
 import type { DB } from "./db.js";
 import { ICONS } from "./icons.js";
 import { authRoutes } from "./routes/auth.js";
+import { awardRoutes } from "./routes/awards.js";
 import { entryRoutes } from "./routes/entries.js";
 import { meRoutes } from "./routes/me.js";
 import { statsRoutes } from "./routes/stats.js";
@@ -56,7 +57,9 @@ export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
       // Tutto quello che segue richiede un token di accesso.
       await api.register(async (priv) => {
         priv.addHook("preHandler", requireAuth(db, secret));
-        await priv.register(entryRoutes, { db, now: opts.now ?? (() => new Date()) });
+        const now = opts.now ?? (() => new Date());
+        await priv.register(entryRoutes, { db, now });
+        await priv.register(awardRoutes, { db, now });
         await priv.register(statsRoutes, { db });
         await priv.register(meRoutes, { db, secret });
       });
