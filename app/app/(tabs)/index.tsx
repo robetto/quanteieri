@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ICONS } from '../lib/icons';
+import { ICONS } from '../../lib/icons';
 
 export default function Calendar() {
   return (
