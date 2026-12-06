@@ -1,0 +1,9 @@
+[Unit]
+Description=Quanteieri: copia di sicurezza del database
+
+[Service]
+Type=oneshot
+User=quanteieri
+Group=quanteieri
+WorkingDirectory=/opt/quanteieri/api
+ExecStart=/usr/bin/node scripts/backup.mjs /var/lib/quanteieri/quanteieri.db /var/lib/quanteieri/backup 14

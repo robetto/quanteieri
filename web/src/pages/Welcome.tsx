@@ -37,6 +37,7 @@ export default function Welcome() {
       <p className="muted small">
         Come ospite il calendario resta solo su questo browser. Puoi creare un account in seguito senza perdere i giorni segnati.
       </p>
+      <p className="muted small"><Link to="/privacy">Privacy</Link></p>
     </section>
   )
 }

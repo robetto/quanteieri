@@ -16,6 +16,8 @@ Le icone sono di [Phosphor Icons](https://phosphoricons.com) (licenza MIT); l'el
 
 Tutte le librerie usate sono open source e gratuite.
 
+Per metterlo su un server: [`deploy/`](deploy).
+
 ## Avvio in locale
 
 ```bash

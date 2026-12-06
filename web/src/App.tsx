@@ -8,6 +8,7 @@ import { useSettings } from './lib/useSettings'
 import Account from './pages/Account'
 import Awards from './pages/Awards'
 import Calendar from './pages/Calendar'
+import { DeleteAccount, Privacy } from './pages/Legal'
 import Settings from './pages/Settings'
 import Stats from './pages/Stats'
 import Welcome from './pages/Welcome'
@@ -60,6 +61,8 @@ export default function App() {
         <Routes>
           <Route path="/accedi" element={<Account key="login" mode="login" />} />
           <Route path="/registrati" element={<Account key="register" mode="register" />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/elimina-account" element={<DeleteAccount />} />
           {user ? (
             <>
               <Route path="/" element={<Calendar />} />
