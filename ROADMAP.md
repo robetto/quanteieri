@@ -12,14 +12,14 @@ Lo stile grafico è quello dell'esempio in `stile-interfaccia-web/` ("Click To Z
 | 3 | API: voci del calendario | Fatta |
 | 4 | Sito: accesso, registrazione, ospite | Fatta |
 | 5 | Sito: calendario | Fatta, da rivedere insieme |
-| 6 | Sito: statistiche | API fatta, pagina da fare |
+| 6 | Sito: statistiche | Fatta, da rivedere insieme |
 | 7 | Sito: impostazioni e temi | Fatta, da rivedere insieme |
 | 8 | Pubblicazione di API e sito sulla VPS | Da fare |
 | 9 | App Android | Solo l'accesso, il resto da fare |
 | 10 | Pubblicazione su Google Play | Da fare |
 | 11 | Icone personalizzate | Più avanti |
 
-Il codice delle fasi 2-7 è nelle PR #2, #3, #4 e #5: vanno unite in `main` in quest'ordine.
+Il codice delle fasi 2-7 è nelle PR #2, #3, #4, #5 e #6: vanno unite in `main` in quest'ordine.
 
 ## Fase 1: struttura dei tre progetti
 
@@ -76,7 +76,12 @@ Il codice delle fasi 2-7 è nelle PR #2, #3, #4 e #5: vanno unite in `main` in q
 ## Fase 6: sito, statistiche
 
 - [x] API: `GET /stats?from=&to=` con totale, conteggi per icona e per mese, serie più lunga
-- [ ] Pagina `web/src/pages/Stats.tsx` nello stile del calendario
+- [x] Pagina nello stile del calendario, con i colori del tema scelto
+- [x] Scelta del periodo: da sempre, quest'anno, ultimi 12 mesi, ultimi 30 giorni
+- [x] Riquadri: giorni segnati, icone messe, serie più lunga, icona più usata
+- [x] Grafico delle volte per icona e grafico dei giorni segnati per mese
+- [x] Provato in Chrome su schermo grande e telefono
+- [ ] Revisione insieme: quali numeri e grafici servono davvero
 
 ## Fase 7: sito, impostazioni e temi
 
