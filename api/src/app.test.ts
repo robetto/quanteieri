@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { buildApp } from "./app.js";
+import { cleanup } from "./cleanup.js";
 import { AWARDS, goalOf, streaks } from "./awards.js";
 import { signAccessToken, verifyAccessToken } from "./auth.js";
 import { openDatabase } from "./db.js";
@@ -362,5 +363,25 @@ describe("impostazioni e account", () => {
       assert.equal((db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n, 0, t);
     }
     assert.equal((await call("GET", "/me", { token })).status, 401);
+  });
+});
+
+describe("pulizia", () => {
+  test("toglie sessioni scadute e ospiti senza sessioni, non gli account", async () => {
+    const { db, call } = setup();
+    const guest = (await call("POST", "/auth/anonymous", { body: {} })).body;
+    const active = (await call("POST", "/auth/anonymous", { body: {} })).body;
+    const user = await register(call);
+    await call("PUT", "/entries/2027-06-01", { token: guest.accessToken, body: { items: [{ icon: "ufo" }] } });
+
+    assert.deepEqual(cleanup(db), { sessions: 0, guests: 0 });
+
+    const past = "2020-01-01T00:00:00.000Z";
+    db.prepare("UPDATE sessions SET expires_at = ? WHERE user_id IN (?, ?)").run(past, guest.user.id, user.user.id);
+    assert.deepEqual(cleanup(db), { sessions: 2, guests: 1 });
+
+    const ids = (db.prepare("SELECT id FROM users").all() as { id: string }[]).map((r) => r.id).sort();
+    assert.deepEqual(ids, [active.user.id, user.user.id].sort());
+    assert.equal((db.prepare("SELECT COUNT(*) AS n FROM entries").get() as { n: number }).n, 0);
   });
 });

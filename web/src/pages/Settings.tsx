@@ -225,6 +225,7 @@ function DataSection({ isGuest }: { isGuest: boolean }) {
   return (
     <>
       <h2>I tuoi dati</h2>
+      <p className="muted small">Cosa viene salvato e perché: <Link to="/privacy">Privacy</Link>.</p>
       <p className="muted">Puoi scaricare una copia di tutto quello che hai salvato: giorni, note e impostazioni.</p>
       <button type="button" className="button" disabled={busy} onClick={() => void download()}>Scarica i miei dati</button>
 

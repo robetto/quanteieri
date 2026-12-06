@@ -1,0 +1,3 @@
+# I file che girano sul server Linux restano con i fine riga di Linux.
+*.sh text eol=lf
+deploy/* text eol=lf

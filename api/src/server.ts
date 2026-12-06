@@ -1,4 +1,5 @@
 import { buildApp } from "./app.js";
+import { cleanup } from "./cleanup.js";
 import { openDatabase } from "./db.js";
 
 const port = Number(process.env.PORT ?? 3000);
@@ -17,6 +18,18 @@ if (!jwtSecret) {
 
 const db = openDatabase(dbPath);
 const app = buildApp(db, { logger: true, jwtSecret, trustProxy: production });
+
+// Pulizia di sessioni scadute e ospiti abbandonati: all'avvio e poi una volta al giorno.
+const runCleanup = () => {
+  try {
+    const { sessions, guests } = cleanup(db);
+    if (sessions || guests) app.log.info({ sessions, guests }, "pulizia");
+  } catch (err) {
+    app.log.error(err, "pulizia non riuscita");
+  }
+};
+runCleanup();
+setInterval(runCleanup, 24 * 60 * 60 * 1000).unref();
 
 const shutdown = async () => {
   await app.close();

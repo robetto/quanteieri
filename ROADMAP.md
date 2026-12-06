@@ -116,15 +116,20 @@ Traguardi che si ottengono usando il calendario, come i trofei di Reddit. Un pre
 
 Va fatta prima della fase 11: l'app pubblicata deve parlare con un'API in HTTPS, e Google Play chiede due pagine web pubbliche.
 
+I file sono pronti nella cartella [`deploy/`](deploy) (PR #8), ma **non sono ancora stati provati su un server vero**.
+
 - [ ] Dominio che punta alla VPS
-- [ ] Build dell'API e avvio come servizio (systemd)
-- [ ] Caddy: HTTPS, file statici di `web/dist`, proxy di `/api` verso la porta 3000
-- [ ] File `.env` di produzione (con `JWT_SECRET`) e cartella del database fuori dal repo
-- [ ] Backup automatico del file SQLite
-- [ ] Pulizia periodica di ospiti abbandonati e sessioni scadute
-- [ ] Procedura di aggiornamento (pull, build, riavvio)
-- [ ] Pagina pubblica con l'informativa sulla privacy
-- [ ] Pagina pubblica per chiedere la cancellazione dell'account e dei dati
+- [x] Avvio dell'API come servizio (systemd): `deploy/quanteieri-api.service`
+- [x] Caddy: HTTPS, file statici di `web/dist`, proxy di `/api` verso la porta 3000: `deploy/Caddyfile`
+- [x] File di configurazione di produzione (con `JWT_SECRET`) e cartella del database fuori dal repo
+- [x] Backup automatico del file SQLite, ogni notte, tenuto 14 giorni
+- [x] Pulizia periodica di ospiti abbandonati e sessioni scadute (la fa l'API, una volta al giorno)
+- [x] Procedura di aggiornamento: `deploy/aggiorna.sh`
+- [x] Pagina pubblica con l'informativa sulla privacy: `/privacy` (testo da rileggere insieme)
+- [x] Pagina pubblica per chiedere la cancellazione dell'account e dei dati: `/elimina-account`
+- [ ] Unire le PR in `main`: il server scarica il codice da lì
+- [ ] Prima installazione sul server con `deploy/installa.sh` e prova del sito in HTTPS
+- [ ] Prova di ripristino di una copia di sicurezza
 
 ## Fase 10: app Android
 

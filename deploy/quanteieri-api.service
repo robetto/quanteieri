@@ -1,0 +1,22 @@
+[Unit]
+Description=Quanteieri API
+After=network.target
+
+[Service]
+User=quanteieri
+Group=quanteieri
+WorkingDirectory=/opt/quanteieri/api
+EnvironmentFile=/etc/quanteieri/api.env
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=3
+
+# Il servizio scrive solo nella cartella dei dati.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/quanteieri
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+# Va in /etc/caddy/Caddyfile. installa.sh sostituisce DOMINIO con il dominio vero.
+# Caddy chiede e rinnova da solo il certificato HTTPS.
+DOMINIO {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	# L'API ascolta solo in locale: da fuori ci si arriva soltanto passando da qui.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	# Il sito: file statici; ogni altro indirizzo torna a index.html (le pagine le sceglie React).
+	handle {
+		root * /opt/quanteieri/web/dist
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}
