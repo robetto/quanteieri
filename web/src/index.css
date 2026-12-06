@@ -90,6 +90,28 @@ main > section.stats { max-width: 860px; margin-top: 2vh; }
   .month-chart.roomy .month-name { font-size: 10px; }
 }
 
+/* Premi */
+main > section.awards { max-width: 860px; margin-top: 2vh; }
+.awards h2 { margin: 28px 0 12px; font-size: 18px; }
+.award-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.award { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 16px; background: rgb(var(--glass) / 0.06); border: 1px dashed rgb(var(--glass) / 0.25); }
+.award.earned { background: rgb(var(--glass) / 0.16); border-style: solid; }
+.award-badge { flex-shrink: 0; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgb(var(--glass) / 0.12); border: 1px solid rgb(var(--glass) / 0.2); }
+.award-badge svg { width: 26px; height: 26px; }
+.award:not(.earned) .award-badge, .award:not(.earned) strong { opacity: 0.6; }
+.award.earned .award-badge, .award-toast .award-badge { background: var(--ink); border-color: var(--ink); color: var(--ink-dark); }
+.award-text { min-width: 0; flex: 1; display: grid; gap: 3px; font-size: 14px; }
+.award-text strong { font-size: 16px; font-weight: 500; }
+.award-description, .award-date { color: var(--ink-soft); }
+.award-date, .award-progress { font-size: 13px; }
+.award-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.award-progress .bar-track { height: 8px; }
+.award-progress .bar { min-width: 0; border-radius: 4px; }
+.award-toast { position: fixed; z-index: 5; left: 50%; bottom: 20px; translate: -50% 0; width: min(420px, calc(100vw - 24px)); display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 18px; background: rgb(var(--shade) / 0.55); border: 1px solid rgb(var(--glass) / 0.3); backdrop-filter: blur(16px); box-shadow: rgb(17 12 46 / 0.3) 0 20px 50px 0; animation: toast-in 350ms ease backwards; }
+@keyframes toast-in { from { opacity: 0; translate: -50% 20px; } }
+.award-toast .close { flex-shrink: 0; width: 32px; height: 32px; font: inherit; font-size: 20px; line-height: 1; color: var(--ink); background: rgb(var(--glass) / 0.15); border: 1px solid rgb(var(--glass) / 0.25); border-radius: 50%; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .award-toast { animation: none; } }
+
 /* Impostazioni */
 main > section.settings { max-width: 760px; margin-top: 2vh; }
 .settings h2 { margin: 32px 0 12px; padding-top: 24px; font-size: 20px; border-top: 1px solid rgb(var(--glass) / 0.2); }
@@ -196,8 +218,10 @@ textarea { resize: none; }
 }
 @media (max-width: 760px) {
   :root { --pad: 8px; --gap: 4px; }
-  nav { gap: 14px; padding: 0 12px; font-size: 14px; justify-content: center; }
+  nav { gap: 11px; padding: 0 10px; font-size: 13px; justify-content: center; }
   nav a ~ .brand, nav .brand:has(~ a) { display: none; }
+  /* Sul telefono l'email non ci sta: si legge nelle impostazioni. */
+  nav .muted { display: none; }
   .calendar-head h1 { font-size: 22px; }
   .button { padding: 8px 14px; }
   .date-wrapper { --r: 10px; padding: 2px; gap: 2px; position: relative; box-shadow: none; }

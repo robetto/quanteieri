@@ -14,12 +14,13 @@ Lo stile grafico è quello dell'esempio in `stile-interfaccia-web/` ("Click To Z
 | 5 | Sito: calendario | Fatta, da rivedere insieme |
 | 6 | Sito: statistiche | Fatta, da rivedere insieme |
 | 7 | Sito: impostazioni e temi | Fatta, da rivedere insieme |
-| 8 | Pubblicazione di API e sito sulla VPS | Da fare |
-| 9 | App Android | Solo l'accesso, il resto da fare |
-| 10 | Pubblicazione su Google Play | Da fare |
-| 11 | Icone personalizzate | Più avanti |
+| 8 | Sito: premi | Fatta, da rivedere insieme |
+| 9 | Pubblicazione di API e sito sulla VPS | Da fare |
+| 10 | App Android | Solo l'accesso, il resto da fare |
+| 11 | Pubblicazione su Google Play | Da fare |
+| 12 | Icone personalizzate | Più avanti |
 
-Il codice delle fasi 2-7 è nelle PR #2, #3, #4, #5 e #6: vanno unite in `main` in quest'ordine.
+Il codice delle fasi 2-8 è nelle PR #2, #3, #4, #5, #6 e #7: vanno unite in `main` in quest'ordine.
 
 ## Fase 1: struttura dei tre progetti
 
@@ -97,9 +98,23 @@ Il codice delle fasi 2-7 è nelle PR #2, #3, #4, #5 e #6: vanno unite in `main` 
 - [x] Provato in Chrome su schermo grande e telefono
 - [ ] Revisione insieme: colori dei temi, testi, dettagli da correggere
 
-## Fase 8: pubblicazione di API e sito sulla VPS
+## Fase 8: sito, premi
 
-Va fatta prima della fase 10: l'app pubblicata deve parlare con un'API in HTTPS, e Google Play chiede due pagine web pubbliche.
+Traguardi che si ottengono usando il calendario, come i trofei di Reddit. Un premio ottenuto resta, anche se poi si cancellano dei giorni.
+
+- [x] API: `POST /visits` segna che oggi il sito o l'app sono stati aperti
+- [x] API: `GET /awards` con i 19 premi, l'avanzamento e quelli appena ottenuti
+- [x] Premi per le aperture di fila (3, 7, 30, 100, 365 giorni)
+- [x] Premi per i giorni segnati (1, 5, 25, 100, 365) e per i giorni segnati di fila (3, 7, 30, 100)
+- [x] Premi speciali: 10 icone diverse, 10 righe in un giorno, 10 e 100 note, account creato
+- [x] Pagina "Premi" con quelli ottenuti e l'avanzamento degli altri
+- [x] Annuncio in basso quando si ottiene un premio
+- [x] Provato in Chrome su schermo grande e telefono
+- [ ] Revisione insieme: quali premi, nomi e soglie
+
+## Fase 9: pubblicazione di API e sito sulla VPS
+
+Va fatta prima della fase 11: l'app pubblicata deve parlare con un'API in HTTPS, e Google Play chiede due pagine web pubbliche.
 
 - [ ] Dominio che punta alla VPS
 - [ ] Build dell'API e avvio come servizio (systemd)
@@ -111,7 +126,7 @@ Va fatta prima della fase 10: l'app pubblicata deve parlare con un'API in HTTPS,
 - [ ] Pagina pubblica con l'informativa sulla privacy
 - [ ] Pagina pubblica per chiedere la cancellazione dell'account e dei dati
 
-## Fase 9: app Android
+## Fase 10: app Android
 
 Si comincia solo a sito finito. Stesse funzioni e stesso stile del sito.
 
@@ -119,6 +134,7 @@ Si comincia solo a sito finito. Stesse funzioni e stesso stile del sito.
 - [ ] Schermata di benvenuto con "Procedi come ospite", come sul sito
 - [ ] Calendario con zoom sul giorno
 - [ ] Statistiche
+- [ ] Premi, con la segnalazione dell'apertura giornaliera
 - [ ] Impostazioni e temi
 - [ ] Confermare il nome del pacchetto in `app/app.json` (ora `com.quanteieri.app`): dopo il primo caricamento su Google Play non si può più cambiare
 - [ ] Icona, icona adattiva, splash e nome definitivi
@@ -126,13 +142,13 @@ Si comincia solo a sito finito. Stesse funzioni e stesso stile del sito.
 - [ ] Account Expo e `eas.json` con i profili di build (APK per le prove, AAB per lo store)
 - [ ] Prova dell'APK su un telefono vero, con l'API di produzione
 
-## Fase 10: pubblicazione su Google Play
+## Fase 11: pubblicazione su Google Play
 
 - [ ] Creare l'app nella Play Console (account sviluppatore già attivo)
 - [ ] Scheda dello store: descrizione breve e completa, icona 512×512, immagine in evidenza 1024×500, almeno 2 screenshot del telefono
-- [ ] Informativa sulla privacy: indirizzo della pagina della fase 8
+- [ ] Informativa sulla privacy: indirizzo della pagina della fase 9
 - [ ] Modulo "Sicurezza dei dati": email, note e voci del calendario raccolte, cifratura in transito, cancellazione possibile
-- [ ] Indirizzo per la cancellazione dell'account (pagina della fase 8)
+- [ ] Indirizzo per la cancellazione dell'account (pagina della fase 9)
 - [ ] Questionario sulla classificazione dei contenuti, pubblico di destinazione, dichiarazione sugli annunci
 - [ ] Primo caricamento dell'AAB a mano nella Play Console, traccia di test interno
 - [ ] Test chiuso: se l'account sviluppatore è personale e creato dopo il 13 novembre 2023, servono almeno 12 tester per 14 giorni prima di poter chiedere la produzione
@@ -140,7 +156,7 @@ Si comincia solo a sito finito. Stesse funzioni e stesso stile del sito.
 - [ ] Invio in revisione e rilascio in produzione
 - [ ] Procedura per gli aggiornamenti: aumento di `versionCode`, build, invio
 
-## Fase 11: icone personalizzate (più avanti)
+## Fase 12: icone personalizzate (più avanti)
 
 Oltre alle 10 icone già pronte, ognuno potrà caricare le proprie: una semplice immagine.
 

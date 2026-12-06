@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { buildApp } from "./app.js";
+import { AWARDS, goalOf, streaks } from "./awards.js";
 import { signAccessToken, verifyAccessToken } from "./auth.js";
 import { openDatabase } from "./db.js";
 import { isWritableDate } from "./routes/entries.js";
@@ -50,7 +51,7 @@ describe("base", () => {
       .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
       .all()
       .map((r) => (r as { name: string }).name);
-    assert.deepEqual(tables, ["entries", "sessions", "settings", "users"]);
+    assert.deepEqual(tables, ["awards", "entries", "sessions", "settings", "users", "visits"]);
   });
 });
 
@@ -218,6 +219,76 @@ describe("statistiche", () => {
   });
 });
 
+describe("premi", () => {
+  type AwardView = { key: string; progress: number; target: number; earnedAt: string | null };
+  const byKey = (awards: AwardView[]) => Object.fromEntries(awards.map((a) => [a.key, a]));
+
+  test("serie più lunga e serie in corso", () => {
+    const dates = ["2027-06-01", "2027-06-02", "2027-06-03", "2027-06-10", "2027-06-11"];
+    assert.deepEqual(streaks(dates, "2027-06-10"), { longest: 3, current: 2 });
+    assert.deepEqual(streaks(dates, "2027-06-12"), { longest: 3, current: 0 });
+    assert.deepEqual(streaks([], "2027-06-12"), { longest: 0, current: 0 });
+  });
+
+  test("chiavi uniche e traguardo scritto per ogni premio", () => {
+    assert.equal(new Set(AWARDS.map((a) => a.key)).size, AWARDS.length);
+    for (const award of AWARDS) assert.doesNotMatch(goalOf(award), /^Hai /, award.key);
+    assert.equal(goalOf(AWARDS[0]!), "Apri Quanteieri 3 giorni di fila.");
+  });
+
+  test("le aperture di fila fanno ottenere il premio, una volta sola", async () => {
+    const { call } = setup();
+    const { accessToken: token } = (await call("POST", "/auth/anonymous")).body;
+    const visit = (date: string) => call("POST", "/visits", { token, body: { date } });
+
+    assert.equal((await visit("2027-06-10")).status, 400);
+    assert.equal((await visit("2027-06-15")).status, 204);
+    assert.equal((await visit("2027-06-15")).status, 204);
+    let res = (await call("GET", "/awards", { token })).body;
+    assert.deepEqual(res.fresh, []);
+    assert.equal(byKey(res.awards)["aperture-3"].progress, 1);
+
+    // I due giorni precedenti arrivano direttamente nel database: il server accetta solo "oggi".
+    res = await (async () => {
+      const { db, call } = setup();
+      const { accessToken: token, user } = (await call("POST", "/auth/anonymous")).body;
+      for (const date of ["2027-06-13", "2027-06-14"]) db.prepare("INSERT INTO visits (user_id, date) VALUES (?, ?)").run(user.id, date);
+      await call("POST", "/visits", { token, body: { date: "2027-06-15" } });
+      const first = (await call("GET", "/awards", { token })).body;
+      assert.deepEqual(first.fresh, ["aperture-3"]);
+      return (await call("GET", "/awards", { token })).body;
+    })();
+    assert.deepEqual(res.fresh, []);
+    assert.ok(byKey(res.awards)["aperture-3"].earnedAt);
+    assert.equal(byKey(res.awards)["aperture-7"].progress, 3);
+  });
+
+  test("giorni, note, account: i premi ottenuti restano anche cancellando i giorni", async () => {
+    const { call } = setup();
+    const { accessToken: token } = (await call("POST", "/auth/anonymous")).body;
+    const dates = ["2027-06-11", "2027-06-12", "2027-06-13", "2027-06-14", "2027-06-15"];
+    for (const date of dates) {
+      await call("PUT", `/entries/${date}`, { token, body: { items: [{ icon: "ball", note: "x" }, { icon: "ufo" }] } });
+    }
+    let res = (await call("GET", "/awards", { token })).body;
+    assert.deepEqual(res.fresh.sort(), ["giorni-1", "giorni-5", "serie-3"]);
+    const a = byKey(res.awards);
+    assert.equal(a["giorni-25"].progress, 5);
+    assert.equal(a["serie-7"].progress, 5);
+    assert.equal(a["icone-tutte"].progress, 2);
+    assert.equal(a["note-10"].progress, 5);
+    assert.equal(a["giorno-pieno"].progress, 2);
+    assert.equal(a["account"].earnedAt, null);
+
+    for (const date of dates) await call("DELETE", `/entries/${date}`, { token });
+    await register(call, "mario@example.com", token);
+    res = (await call("GET", "/awards", { token })).body;
+    assert.deepEqual(res.fresh, ["account"]);
+    assert.ok(byKey(res.awards)["giorni-5"].earnedAt);
+    assert.equal(byKey(res.awards)["giorni-25"].progress, 0);
+  });
+});
+
 describe("impostazioni e account", () => {
   test("salva e rilegge le impostazioni", async () => {
     const { call } = setup();
@@ -285,7 +356,9 @@ describe("impostazioni e account", () => {
     await call("PUT", "/entries/2026-12-06", { token, body: { items: [{ icon: "heart" }] } });
     await call("PUT", "/settings", { token, body: { theme: "dark" } });
     assert.equal((await call("DELETE", "/me", { token })).status, 204);
-    for (const t of ["users", "entries", "sessions", "settings"]) {
+    await call("POST", "/visits", { token, body: { date: "2027-06-15" } });
+    await call("GET", "/awards", { token });
+    for (const t of ["users", "entries", "sessions", "settings", "visits", "awards"]) {
       assert.equal((db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n, 0, t);
     }
     assert.equal((await call("GET", "/me", { token })).status, 401);

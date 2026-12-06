@@ -61,6 +61,10 @@ export async function meRoutes(api: FastifyInstance, { db, secret }: { db: DB; s
       user: toUser(findUser(req.userId)),
       settings: readSettings(req.userId),
       entries: entries.map((e) => ({ date: e.date, items: JSON.parse(e.items), updatedAt: e.updated_at })),
+      visits: (db.prepare("SELECT date FROM visits WHERE user_id = ? ORDER BY date").all(req.userId) as { date: string }[]).map(
+        (v) => v.date,
+      ),
+      awards: db.prepare("SELECT key, earned_at AS earnedAt FROM awards WHERE user_id = ? ORDER BY earned_at").all(req.userId),
     };
   });
 

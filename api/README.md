@@ -30,6 +30,8 @@ npm test
 | `PUT /entries/:date` | sì | `{ items }` crea o sostituisce il giorno: `items` è un elenco da 1 a 10 righe `{ icon, note? }`; la stessa icona può ripetersi. Solo oggi e i giorni passati fino a 5 anni indietro, altrimenti `400 date_not_editable` |
 | `DELETE /entries/:date` | sì | Cancella il giorno |
 | `GET /stats?from=&to=` | sì | Totale, conteggi per icona, per mese, serie più lunga. Senza date: tutto |
+| `POST /visits` | sì | `{ date }`: oggi, nel fuso dell'utente, ha aperto il sito o l'app. Serve ai premi |
+| `GET /awards` | sì | Tutti i premi con avanzamento e data; `fresh` elenca quelli ottenuti con questa chiamata |
 | `GET /settings`, `PUT /settings` | sì | Oggetto JSON libero (max 10 KB) |
 | `GET /me` | sì | Profilo |
 | `PUT /me/email` | sì | `{ email, password }` cambia l'email. `400 wrong_password`, `409 email_taken` |
