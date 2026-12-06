@@ -25,7 +25,7 @@ export default function Welcome() {
   return (
     <section className="welcome">
       <h1>Quanteieri</h1>
-      <p className="muted">Per ogni giorno scegli una o più icone e, se vuoi, scrivi una nota.</p>
+      <p className="muted">Per ogni giorno scegli una o più icone e, se vuoi, scrivi una nota accanto a ognuna.</p>
       <div className="welcome-actions">
         <Link className="button" to="/accedi">Accedi</Link>
         <Link className="button outline" to="/registrati">Crea un account</Link>

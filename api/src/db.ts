@@ -49,6 +49,17 @@ const MIGRATIONS: string[] = [
   UPDATE entries SET icons = json_array(icon);
   ALTER TABLE entries DROP COLUMN icon;
   `,
+  // Ogni giorno è un elenco di righe, ognuna con la sua icona e la sua nota:
+  // `items` è un elenco JSON di { icon, note }. La vecchia nota del giorno va alla prima riga.
+  `
+  ALTER TABLE entries ADD COLUMN items TEXT NOT NULL DEFAULT '[]';
+  UPDATE entries SET items = (
+    SELECT json_group_array(json_object('icon', i.value, 'note', CASE WHEN i.key = 0 THEN entries.note END))
+    FROM json_each(entries.icons) AS i
+  );
+  ALTER TABLE entries DROP COLUMN icons;
+  ALTER TABLE entries DROP COLUMN note;
+  `,
 ];
 
 export type DB = Database.Database;

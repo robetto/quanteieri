@@ -17,8 +17,8 @@ export const ICONS: { key: string; label: string; Icon: Icon }[] = [
   { key: 'ghost', label: 'Fantasma', Icon: Ghost },
 ]
 
-/** Quante icone può avere al massimo un giorno (stesso limite dell'API). */
-export const MAX_ICONS_PER_DAY = 10
+/** Quante righe (icona + nota) può avere al massimo un giorno (stesso limite dell'API). */
+export const MAX_ITEMS_PER_DAY = 10
 
 /** Dalla chiave salvata nel database all'icona. */
 export const ICON_BY_KEY: Record<string, (typeof ICONS)[number] | undefined> = Object.fromEntries(

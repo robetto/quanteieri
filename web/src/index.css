@@ -153,22 +153,27 @@ textarea { resize: none; }
 .day-editor { position: fixed; margin: 0; padding: 0; max-width: none; max-height: none; overflow: hidden; border: 0; color: var(--ink); background: rgb(var(--shade) / 0.3); backdrop-filter: blur(14px); animation: day-editor-in 250ms ease 280ms backwards; }
 .day-editor::backdrop { background: transparent; }
 @keyframes day-editor-in { from { opacity: 0; } }
-.day-editor form { height: 100%; display: flex; flex-direction: column; gap: 14px; padding: clamp(14px, 5%, 28px); overflow-y: auto; }
+.day-editor form { height: 100%; display: flex; flex-direction: column; gap: 12px; padding: clamp(14px, 5%, 28px); }
 .day-editor header { display: flex; align-items: center; gap: 12px; }
 .day-editor header .date-day { margin: 0; flex-shrink: 0; font-size: 1.25em; }
 .day-editor h2 { margin: 0; flex: 1; font-size: 1.05em; }
 .day-editor .close { flex-shrink: 0; width: 36px; height: 36px; font: inherit; font-size: 22px; line-height: 1; color: var(--ink); background: rgb(var(--glass) / 0.15); border: 1px solid rgb(var(--glass) / 0.25); border-radius: 50%; cursor: pointer; }
-.icon-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.icon-picker button { aspect-ratio: 1; display: grid; place-items: center; padding: 0; color: var(--ink); background: rgb(var(--glass) / 0.1); border: 1px solid rgb(var(--glass) / 0.15); border-radius: 16px; cursor: pointer; transition: background-color 200ms, transform 200ms; }
+/* Righe del giorno: icona, nota, tasto per togliere. Se sono tante scorre solo l'elenco. */
+.day-rows { flex: 1 1 0; min-height: 0; margin: 0; padding: 0 4px 0 0; list-style: none; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: rgb(var(--glass) / 0.4) transparent; }
+.day-rows li { display: flex; align-items: center; gap: 10px; }
+.day-row-icon { flex-shrink: 0; width: 34px; height: 34px; }
+.day-rows input { flex: 1; min-width: 0; padding: 8px 12px; }
+.day-rows .close { width: 30px; height: 30px; font-size: 18px; }
+.day-add { display: flex; flex-direction: column; gap: 6px; }
+.icon-picker { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 760px) { .icon-picker { grid-template-columns: repeat(5, minmax(0, 1fr)); } .icon-picker button { aspect-ratio: 1.6; } }
+.icon-picker button { aspect-ratio: 1; display: grid; place-items: center; padding: 0; color: var(--ink); background: rgb(var(--glass) / 0.1); border: 1px solid rgb(var(--glass) / 0.15); border-radius: 12px; cursor: pointer; transition: background-color 200ms, transform 200ms; }
 .icon-picker button:disabled { opacity: 0.35; cursor: default; }
 .icon-picker button:enabled:hover { background: rgb(var(--glass) / 0.22); transform: translateY(-2px); }
-.icon-picker button svg { width: 52%; height: 52%; }
-.icon-picker button.selected { background: var(--ink); border-color: var(--ink); color: var(--ink-dark); }
-.note textarea { width: 100%; }
+.icon-picker button svg { width: 60%; height: 60%; }
 .hint { margin: 0; font-size: 14px; color: var(--ink-soft); }
 .day-editor .error { margin: 0; }
 .day-editor-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: auto; }
-.day-editor-actions .danger { margin-right: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .calendar-dates, .date-wrapper, .date, .date > *, .calendar-head, .button, .icon-picker button { transition: none; }

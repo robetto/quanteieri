@@ -7,15 +7,17 @@ import {
 } from '../lib/dates'
 import { ICON_BY_KEY } from '../lib/icons'
 
-export type Entry = { date: string; icons: string[]; note: string | null }
+/** Una riga del giorno: un'icona e la sua nota facoltativa. */
+export type Item = { icon: string; note: string | null }
+export type Entry = { date: string; items: Item[] }
 type Entries = Record<string, Entry>
 /** Giorno ingrandito: come spostare il calendario e dove disegnare la scheda. */
 type Opened = { date: string; transform: string; box: Box }
 
 /** Lato massimo, in pixel, del giorno ingrandito. */
 const ZOOM_SIZE = 640
-/** Altezza che serve al contenuto della scheda (icone, nota, bottoni). */
-const EDITOR_MIN_HEIGHT = 400
+/** Altezza che serve al contenuto della scheda (qualche riga, icone da aggiungere, bottoni). */
+const EDITOR_MIN_HEIGHT = 520
 
 export default function Calendar() {
   const now = today()
@@ -141,7 +143,9 @@ export default function Calendar() {
         {WEEKDAYS.map((w) => <span key={w} className="weekday" aria-hidden="true">{w}</span>)}
         {cells.map(({ date, inMonth }) => {
           const entry = inMonth ? entries?.[date] : undefined
-          const icons = (entry?.icons ?? []).flatMap((key) => ICON_BY_KEY[key] ?? [])
+          const icons = (entry?.items ?? []).flatMap((item) => ICON_BY_KEY[item.icon] ?? [])
+          // Nella casella c'è posto per una nota sola: la prima scritta.
+          const note = entry?.items.find((item) => item.note)?.note
           // Si aprono solo oggi e i giorni passati del mese mostrato.
           const editable = inMonth && !!entries && isEditable(date, now)
           const classes = [
@@ -167,15 +171,15 @@ export default function Calendar() {
                 </div>
                 {icons.length > 0 && (
                   <div className="date-icons" data-count={icons.length}>
-                    {icons.map(({ key, Icon }) => <Icon key={key} weight="duotone" aria-hidden="true" />)}
+                    {icons.map(({ Icon }, i) => <Icon key={i} weight="duotone" aria-hidden="true" />)}
                     {icons.length > 1 && <span className="date-more">+{icons.length - 1}</span>}
                   </div>
                 )}
-                {entry?.note && (
+                {note && (
                   // Con tante icone non c'è posto per il testo: resta solo il puntino.
                   <div className={icons.length > 4 ? 'date-title compact' : 'date-title'}>
                     <span className="date-title-dot" />
-                    <span className="date-title-text">{entry.note}</span>
+                    <span className="date-title-text">{note}</span>
                   </div>
                 )}
               </div>

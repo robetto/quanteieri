@@ -106,7 +106,7 @@ describe("login", () => {
     const anon = await call("POST", "/auth/anonymous", { body: {} });
     assert.equal(anon.status, 201);
     assert.equal(anon.body.user.isAnonymous, true);
-    await call("PUT", "/entries/2026-12-06", { token: anon.body.accessToken, body: { icons: ["ufo"] } });
+    await call("PUT", "/entries/2026-12-06", { token: anon.body.accessToken, body: { items: [{ icon: "ufo" }] } });
 
     const reg = await register(call, "anna@example.com", anon.body.accessToken);
     assert.equal(reg.user.id, anon.body.user.id);
@@ -122,18 +122,21 @@ describe("giorni", () => {
     const { call } = setup();
     const { accessToken: token } = await register(call);
 
-    const put = await call("PUT", "/entries/2026-12-06", { token, body: { icons: ["ball"], note: "  partita  " } });
+    const put = await call("PUT", "/entries/2026-12-06", { token, body: { items: [{ icon: "ball", note: "  partita  " }] } });
     assert.equal(put.status, 200);
-    assert.equal(put.body.entry.note, "partita");
+    assert.equal(put.body.entry.items[0].note, "partita");
 
-    await call("PUT", "/entries/2026-12-06", { token, body: { icons: ["pizza", "ball", "music"] } });
-    await call("PUT", "/entries/2026-12-07", { token, body: { icons: ["sun"], note: "" } });
-    await call("PUT", "/entries/2027-01-01", { token, body: { icons: ["star"] } });
+    await call("PUT", "/entries/2026-12-06", { token, body: { items: [{ icon: "pizza", note: "margherita" }, { icon: "ball" }, { icon: "pizza" }] } });
+    await call("PUT", "/entries/2026-12-07", { token, body: { items: [{ icon: "sun", note: "" }] } });
+    await call("PUT", "/entries/2027-01-01", { token, body: { items: [{ icon: "star" }] } });
 
     const list = await call("GET", "/entries?from=2026-12-01&to=2026-12-31", { token });
     assert.deepEqual(
-      list.body.entries.map((e: { date: string; icons: string[]; note: string | null }) => [e.date, e.icons, e.note]),
-      [["2026-12-06", ["pizza", "ball", "music"], null], ["2026-12-07", ["sun"], null]],
+      list.body.entries.map((e: { date: string; items: unknown[] }) => [e.date, e.items]),
+      [
+        ["2026-12-06", [{ icon: "pizza", note: "margherita" }, { icon: "ball", note: null }, { icon: "pizza", note: null }]],
+        ["2026-12-07", [{ icon: "sun", note: null }]],
+      ],
     );
 
     assert.equal((await call("DELETE", "/entries/2026-12-06", { token })).status, 204);
@@ -144,11 +147,11 @@ describe("giorni", () => {
   test("rifiuta icone sconosciute, date inesistenti e intervalli sbagliati", async () => {
     const { call } = setup();
     const { accessToken: token } = await register(call);
-    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { icons: ["drago"] } })).status, 400);
-    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { icons: [] } })).status, 400);
-    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { icons: ["ball", "ball"] } })).status, 400);
-    assert.equal((await call("PUT", "/entries/2026-02-30", { token, body: { icons: ["ball"] } })).status, 400);
-    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { icons: ["ball"], note: "x".repeat(501) } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { items: [{ icon: "drago" }] } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { items: [] } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { items: Array(11).fill({ icon: "ball" }) } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2026-02-30", { token, body: { items: [{ icon: "ball" }] } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { items: [{ icon: "ball", note: "x".repeat(501) }] } })).status, 400);
     assert.equal((await call("GET", "/entries?from=2026-12-31&to=2026-12-01", { token })).status, 400);
     assert.equal((await call("GET", "/entries?from=2020-01-01&to=2026-12-01", { token })).status, 400);
   });
@@ -162,18 +165,18 @@ describe("giorni", () => {
 
     const { call } = setup();
     const { accessToken: token } = await register(call);
-    const future = await call("PUT", "/entries/2027-07-01", { token, body: { icons: ["ball"] } });
+    const future = await call("PUT", "/entries/2027-07-01", { token, body: { items: [{ icon: "ball" }] } });
     assert.equal(future.status, 400);
     assert.equal(future.body.error, "date_not_editable");
-    assert.equal((await call("PUT", "/entries/2020-01-01", { token, body: { icons: ["ball"] } })).status, 400);
-    assert.equal((await call("PUT", "/entries/2027-06-15", { token, body: { icons: ["ball"] } })).status, 200);
+    assert.equal((await call("PUT", "/entries/2020-01-01", { token, body: { items: [{ icon: "ball" }] } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2027-06-15", { token, body: { items: [{ icon: "ball" }] } })).status, 200);
   });
 
   test("ogni utente vede solo i propri giorni", async () => {
     const { call } = setup();
     const a = await register(call, "a@example.com");
     const b = await register(call, "b@example.com");
-    await call("PUT", "/entries/2026-12-06", { token: a.accessToken, body: { icons: ["ghost"] } });
+    await call("PUT", "/entries/2026-12-06", { token: a.accessToken, body: { items: [{ icon: "ghost" }] } });
     const list = await call("GET", "/entries?from=2026-12-01&to=2026-12-31", { token: b.accessToken });
     assert.equal(list.body.entries.length, 0);
   });
@@ -196,17 +199,17 @@ describe("statistiche", () => {
       ["2026-11-30", "ball"],
       ["2026-12-01", "ball"],
       ["2026-12-02", "ufo"],
-      ["2026-12-10", "ball", "ufo"],
+      ["2026-12-10", "ball", "ball", "ufo"],
     ]) {
-      await call("PUT", `/entries/${date}`, { token, body: { icons } });
+      await call("PUT", `/entries/${date}`, { token, body: { items: icons.map((icon) => ({ icon })) } });
     }
     const all = (await call("GET", "/stats", { token })).body;
     assert.equal(all.totalDays, 4);
-    assert.deepEqual(all.byIcon.slice(0, 2), [{ icon: "ball", count: 3 }, { icon: "ufo", count: 2 }]);
+    assert.deepEqual(all.byIcon.slice(0, 2), [{ icon: "ball", count: 4 }, { icon: "ufo", count: 2 }]);
     assert.equal(all.byIcon.length, 10);
     assert.deepEqual(all.byMonth, [
       { month: "2026-11", total: 1, icons: { ball: 1 } },
-      { month: "2026-12", total: 3, icons: { ball: 2, ufo: 2 } },
+      { month: "2026-12", total: 3, icons: { ball: 3, ufo: 2 } },
     ]);
     assert.deepEqual(all.longestStreak, { length: 3, from: "2026-11-30", to: "2026-12-02" });
 
@@ -227,7 +230,7 @@ describe("impostazioni e account", () => {
   test("cancellare l'account cancella tutti i dati", async () => {
     const { call, db } = setup();
     const { accessToken: token } = await register(call);
-    await call("PUT", "/entries/2026-12-06", { token, body: { icons: ["heart"] } });
+    await call("PUT", "/entries/2026-12-06", { token, body: { items: [{ icon: "heart" }] } });
     await call("PUT", "/settings", { token, body: { theme: "dark" } });
     assert.equal((await call("DELETE", "/me", { token })).status, 204);
     for (const t of ["users", "entries", "sessions", "settings"]) {

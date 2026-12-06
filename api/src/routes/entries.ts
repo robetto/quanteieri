@@ -3,14 +3,10 @@ import type { FastifyInstance } from "fastify";
 import type { DB } from "../db.js";
 import { dateParam, entryBody, range } from "../validation.js";
 
-type EntryRow = { date: string; icons: string; note: string | null; updated_at: string };
+type EntryRow = { date: string; items: string; updated_at: string };
+type Item = { icon: string; note: string | null };
 
-const toEntry = (r: EntryRow) => ({
-  date: r.date,
-  icons: JSON.parse(r.icons) as string[],
-  note: r.note,
-  updatedAt: r.updated_at,
-});
+const toEntry = (r: EntryRow) => ({ date: r.date, items: JSON.parse(r.items) as Item[], updatedAt: r.updated_at });
 
 /** Quanti anni indietro si può ancora scrivere un giorno. */
 export const EDITABLE_YEARS_BACK = 5;
@@ -35,7 +31,7 @@ export async function entryRoutes(api: FastifyInstance, { db, now }: { db: DB; n
   api.get("/entries", async (req) => {
     const { from, to } = range.parse(req.query);
     const rows = db
-      .prepare("SELECT date, icons, note, updated_at FROM entries WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date")
+      .prepare("SELECT date, items, updated_at FROM entries WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date")
       .all(req.userId, from, to) as EntryRow[];
     return { entries: rows.map(toEntry) };
   });
@@ -43,17 +39,16 @@ export async function entryRoutes(api: FastifyInstance, { db, now }: { db: DB; n
   // Crea o sostituisce la voce di un giorno.
   api.put("/entries/:date", async (req, reply) => {
     const { date } = dateParam.parse(req.params);
-    const { icons, note } = entryBody.parse(req.body);
+    const { items } = entryBody.parse(req.body);
     if (!isWritableDate(date, now())) return reply.code(400).send({ error: "date_not_editable" });
     db.prepare(
-      `INSERT INTO entries (id, user_id, date, icons, note) VALUES (?, ?, ?, ?, ?)
+      `INSERT INTO entries (id, user_id, date, items) VALUES (?, ?, ?, ?)
        ON CONFLICT (user_id, date) DO UPDATE SET
-         icons = excluded.icons,
-         note = excluded.note,
+         items = excluded.items,
          updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
-    ).run(randomUUID(), req.userId, date, JSON.stringify(icons), note);
+    ).run(randomUUID(), req.userId, date, JSON.stringify(items));
     const row = db
-      .prepare("SELECT date, icons, note, updated_at FROM entries WHERE user_id = ? AND date = ?")
+      .prepare("SELECT date, items, updated_at FROM entries WHERE user_id = ? AND date = ?")
       .get(req.userId, date) as EntryRow;
     return { entry: toEntry(row) };
   });

@@ -45,7 +45,7 @@ Il codice delle fasi 2-5 è nelle PR #2, #3 e #4: vanno unite in `main` in quest
 ## Fase 3: API, voci del calendario
 
 - [x] `GET /entries?from=&to=`: voci di un intervallo, massimo 400 giorni
-- [x] `PUT /entries/:date`: crea o sostituisce il giorno, da 1 a 10 icone e nota facoltativa
+- [x] `PUT /entries/:date`: crea o sostituisce il giorno, da 1 a 10 righe, ognuna con un'icona e una nota facoltativa
 - [x] `DELETE /entries/:date`
 - [x] Validazione di data, icona e nota
 - [x] Si scrivono solo oggi e i giorni passati, fino a 5 anni indietro
@@ -66,7 +66,7 @@ Il codice delle fasi 2-5 è nelle PR #2, #3 e #4: vanno unite in `main` in quest
 - [x] Calendario sempre della stessa misura: ogni mese è disegnato su 6 settimane
 - [x] Bottoni "Precedente" e "Successivo": fino a 5 anni indietro e 2 anni avanti, più "Oggi"
 - [x] Click su un giorno: il calendario si ingrandisce sul giorno, come nell'esempio
-- [x] Nel giorno ingrandito: fino a 10 icone (un click aggiunge, un altro toglie) e, con almeno un'icona, nota facoltativa
+- [x] Nel giorno ingrandito: fino a 10 righe, ognuna con un'icona e una nota facoltativa; la stessa icona può ripetersi
 - [x] Modifica e cancellazione di una voce
 - [x] Giorni futuri non cliccabili; oggi e i giorni passati sì
 - [x] Stati di caricamento ed errore
