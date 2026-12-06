@@ -10,7 +10,7 @@ Stato aggiornato al 6 dicembre 2026. Quando uno step è finito ed è in `main`, 
 | 1 | Struttura dei tre progetti | Fatta |
 | 2 | API: utenti e accesso | Fatta |
 | 3 | API: voci del calendario | Fatta |
-| 4 | Accesso su sito e app | Da fare |
+| 4 | Accesso su sito e app | Fatta, da provare su browser e telefono |
 | 5 | Calendario | Da fare |
 | 6 | Statistiche | API fatta, schermate da fare |
 | 7 | Impostazioni | API fatta, schermate da fare |
@@ -51,14 +51,16 @@ Stato aggiornato al 6 dicembre 2026. Quando uno step è finito ed è in `main`, 
 
 ## Fase 4: accesso su sito e app
 
-- [ ] Client API con token e rinnovo automatico (`web/src/lib/api.ts`, `app/lib/api.ts`)
-- [ ] Avvio senza registrazione come utente anonimo
-- [ ] Sito: pagine di login e registrazione, salvataggio della sessione
-- [ ] App: schermate di login e registrazione, token in `expo-secure-store`
-- [ ] Logout
+- [x] Client API con token e rinnovo automatico (`web/src/lib/api.ts`, `app/lib/api.ts`)
+- [x] Avvio senza registrazione come utente anonimo
+- [x] Sito: pagine di login e registrazione, salvataggio della sessione
+- [x] App: schermate di login e registrazione, token in `expo-secure-store`
+- [x] Logout
+- [ ] Prova a mano nel browser e sull'emulatore Android
 
 ## Fase 5: calendario
 
+- [ ] Guida di stile: colori, caratteri e componenti di base (lo stile attuale è provvisorio)
 - [ ] Vista mensile con l'icona scelta in ogni giorno
 - [ ] Passaggio al mese precedente e successivo, tasto "oggi"
 - [ ] Tocco su un giorno: scelta dell'icona e nota

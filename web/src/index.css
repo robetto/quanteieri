@@ -1,4 +1,4 @@
-/* Stile provvisorio: la guida di stile vera arriva nella fase 4. */
+/* Stile provvisorio: la guida di stile è uno step della fase 5 (vedi ROADMAP.md). */
 :root {
   font-family: system-ui, sans-serif;
   color-scheme: light dark;
@@ -22,3 +22,14 @@ nav a.active { color: var(--fg); font-weight: 600; }
 .icon-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .icon-grid li { background: var(--card); border-radius: 16px; padding: 16px; display: grid; justify-items: center; gap: 8px; color: var(--accent); }
 .icon-grid span { color: var(--fg); font-size: 14px; }
+
+/* Accesso e registrazione */
+a { color: var(--accent); }
+.error { color: #c0392b; }
+button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
+.account { max-width: 360px; }
+.account form { display: grid; gap: 16px; margin: 24px 0; }
+.account label { display: grid; gap: 6px; font-size: 14px; }
+.account input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--muted); background: var(--card); color: var(--fg); }
+.account button[type='submit'] { font: inherit; font-weight: 600; padding: 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; }
+.account button[type='submit']:disabled { opacity: 0.6; cursor: default; }

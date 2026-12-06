@@ -1,21 +1,19 @@
-import { Tabs } from 'expo-router';
-import { CalendarBlank, ChartBar, GearSix } from 'phosphor-react-native';
+import { Stack } from 'expo-router/stack';
+import { useEffect } from 'react';
+import { ensureSession } from '../lib/api';
 
-export default function Layout() {
+export default function RootLayout() {
+  // Al primo avvio crea l'utente anonimo. Se il server non risponde,
+  // ci riprova la prima chiamata all'API.
+  useEffect(() => {
+    ensureSession().catch(() => {});
+  }, []);
+
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: '#5b5bd6' }}>
-      <Tabs.Screen
-        name="index"
-        options={{ title: 'Calendario', tabBarIcon: ({ color, size }) => <CalendarBlank color={color as string} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="statistiche"
-        options={{ title: 'Statistiche', tabBarIcon: ({ color, size }) => <ChartBar color={color as string} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="impostazioni"
-        options={{ title: 'Impostazioni', tabBarIcon: ({ color, size }) => <GearSix color={color as string} size={size} /> }}
-      />
-    </Tabs>
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="accedi" options={{ title: 'Accedi' }} />
+      <Stack.Screen name="registrati" options={{ title: 'Crea un account' }} />
+    </Stack>
   );
 }
