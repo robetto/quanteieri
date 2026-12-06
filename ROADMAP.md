@@ -20,7 +20,7 @@ Lo stile grafico è quello dell'esempio in `stile-interfaccia-web/` ("Click To Z
 | 11 | Pubblicazione su Google Play | Da fare |
 | 12 | Icone personalizzate | Più avanti |
 
-Il codice delle fasi 2-8 è nelle PR #2, #3, #4, #5, #6 e #7: vanno unite in `main` in quest'ordine.
+Il codice delle fasi 2-9 è tutto nel ramo `main` (PR da #2 a #8, unite il 6 dicembre 2026).
 
 ## Fase 1: struttura dei tre progetti
 
@@ -116,7 +116,7 @@ Traguardi che si ottengono usando il calendario, come i trofei di Reddit. Un pre
 
 Va fatta prima della fase 11: l'app pubblicata deve parlare con un'API in HTTPS, e Google Play chiede due pagine web pubbliche.
 
-I file sono pronti nella cartella [`deploy/`](deploy) (PR #8), ma **non sono ancora stati provati su un server vero**.
+I file sono pronti nella cartella [`deploy/`](deploy) ma **non sono ancora stati provati su un server vero**.
 
 - [ ] Dominio che punta alla VPS
 - [x] Avvio dell'API come servizio (systemd): `deploy/quanteieri-api.service`
@@ -127,7 +127,7 @@ I file sono pronti nella cartella [`deploy/`](deploy) (PR #8), ma **non sono anc
 - [x] Procedura di aggiornamento: `deploy/aggiorna.sh`
 - [x] Pagina pubblica con l'informativa sulla privacy: `/privacy` (testo da rileggere insieme)
 - [x] Pagina pubblica per chiedere la cancellazione dell'account e dei dati: `/elimina-account`
-- [ ] Unire le PR in `main`: il server scarica il codice da lì
+- [x] Unire le PR in `main`: il server scarica il codice da lì
 - [ ] Prima installazione sul server con `deploy/installa.sh` e prova del sito in HTTPS
 - [ ] Prova di ripristino di una copia di sicurezza
 
