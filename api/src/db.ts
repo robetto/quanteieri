@@ -43,6 +43,12 @@ const MIGRATIONS: string[] = [
     data    TEXT NOT NULL DEFAULT '{}'
   );
   `,
+  // Più icone per giorno: la colonna `icon` diventa `icons`, un elenco JSON ordinato di chiavi.
+  `
+  ALTER TABLE entries ADD COLUMN icons TEXT NOT NULL DEFAULT '[]';
+  UPDATE entries SET icons = json_array(icon);
+  ALTER TABLE entries DROP COLUMN icon;
+  `,
 ];
 
 export type DB = Database.Database;

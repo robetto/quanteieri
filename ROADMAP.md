@@ -17,6 +17,7 @@ Lo stile grafico è quello dell'esempio in `stile-interfaccia-web/` ("Click To Z
 | 8 | Pubblicazione di API e sito sulla VPS | Da fare |
 | 9 | App Android | Solo l'accesso, il resto da fare |
 | 10 | Pubblicazione su Google Play | Da fare |
+| 11 | Icone personalizzate | Più avanti |
 
 Il codice delle fasi 2-5 è nelle PR #2, #3 e #4: vanno unite in `main` in quest'ordine.
 
@@ -44,7 +45,7 @@ Il codice delle fasi 2-5 è nelle PR #2, #3 e #4: vanno unite in `main` in quest
 ## Fase 3: API, voci del calendario
 
 - [x] `GET /entries?from=&to=`: voci di un intervallo, massimo 400 giorni
-- [x] `PUT /entries/:date`: crea o sostituisce il giorno, icona obbligatoria e nota facoltativa
+- [x] `PUT /entries/:date`: crea o sostituisce il giorno, da 1 a 10 icone e nota facoltativa
 - [x] `DELETE /entries/:date`
 - [x] Validazione di data, icona e nota
 - [x] Si scrivono solo oggi e i giorni passati, fino a 5 anni indietro
@@ -61,10 +62,11 @@ Il codice delle fasi 2-5 è nelle PR #2, #3 e #4: vanno unite in `main` in quest
 ## Fase 5: sito, calendario
 
 - [x] Stile dell'esempio: sfondo sfumato, pannelli di vetro, carattere Rubik (font e immagine serviti dal sito)
-- [x] Schermata principale con il mese attuale, icona e nota in ogni giorno
+- [x] Schermata principale con il mese attuale, icone e nota in ogni giorno
+- [x] Calendario sempre della stessa misura: ogni mese è disegnato su 6 settimane
 - [x] Bottoni "Precedente" e "Successivo": fino a 5 anni indietro e 2 anni avanti, più "Oggi"
 - [x] Click su un giorno: il calendario si ingrandisce sul giorno, come nell'esempio
-- [x] Nel giorno ingrandito: scelta dell'icona e, solo con un'icona, nota facoltativa
+- [x] Nel giorno ingrandito: fino a 10 icone (un click aggiunge, un altro toglie) e, con almeno un'icona, nota facoltativa
 - [x] Modifica e cancellazione di una voce
 - [x] Giorni futuri non cliccabili; oggi e i giorni passati sì
 - [x] Stati di caricamento ed errore
@@ -129,3 +131,14 @@ Si comincia solo a sito finito. Stesse funzioni e stesso stile del sito.
 - [ ] Account di servizio Google per caricare le versioni successive con `eas submit`
 - [ ] Invio in revisione e rilascio in produzione
 - [ ] Procedura per gli aggiornamenti: aumento di `versionCode`, build, invio
+
+## Fase 11: icone personalizzate (più avanti)
+
+Oltre alle 10 icone già pronte, ognuno potrà caricare le proprie: una semplice immagine.
+
+- [ ] API: caricamento, elenco e cancellazione delle immagini dell'utente, con limiti di formato e dimensione
+- [ ] API: le voci accettano anche le icone personalizzate dell'utente
+- [ ] Sito: caricamento dell'immagine e scelta nel giorno insieme alle icone pronte
+- [ ] Statistiche che contano anche le icone personalizzate
+- [ ] App: stesse funzioni
+- [ ] Backup delle immagini sulla VPS

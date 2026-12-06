@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError, api } from '../lib/api'
 import { dayLabel, weekdayOf } from '../lib/dates'
-import { ICONS } from '../lib/icons'
+import { ICONS, MAX_ICONS_PER_DAY } from '../lib/icons'
 import type { Entry } from '../pages/Calendar'
 
 const NOTE_MAX = 500
@@ -19,12 +19,14 @@ type Props = {
 }
 
 /**
- * Il contenuto del giorno ingrandito: scelta dell'icona e, se c'è un'icona, nota facoltativa.
+ * Il contenuto del giorno ingrandito: scelta delle icone (fino a 10) e, se ce n'è almeno una, nota facoltativa.
  * È disegnato sopra la scheda del calendario, che nel frattempo si è ingrandita fino a `box`.
  */
 export default function DayEditor({ date, box, entry, onSaved, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
-  const [icon, setIcon] = useState(entry?.icon ?? null)
+  // Icone del giorno, nell'ordine in cui sono state scelte.
+  const [icons, setIcons] = useState(entry?.icons ?? [])
+  const full = icons.length >= MAX_ICONS_PER_DAY
   const [note, setNote] = useState(entry?.note ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -53,11 +55,16 @@ export default function DayEditor({ date, box, entry, onSaved, onClose }: Props)
 
   function save(e: FormEvent) {
     e.preventDefault()
-    if (!icon) return
+    if (icons.length === 0) return
     void run(async () => {
-      const res = await api<{ entry: Entry }>(`/entries/${date}`, { method: 'PUT', body: { icon, note } })
+      const res = await api<{ entry: Entry }>(`/entries/${date}`, { method: 'PUT', body: { icons, note } })
       return res.entry
     })
+  }
+
+  /** Un click aggiunge l'icona, un altro click la toglie. */
+  function toggle(key: string) {
+    setIcons((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]))
   }
 
   function remove() {
@@ -92,29 +99,33 @@ export default function DayEditor({ date, box, entry, onSaved, onClose }: Props)
           <button type="button" className="close" aria-label="Chiudi" onClick={onClose}>×</button>
         </header>
 
-        <div className="icon-picker" role="group" aria-label="Icona del giorno">
-          {ICONS.map(({ key, label, Icon }) => (
-            <button
-              key={key}
-              type="button"
-              className={key === icon ? 'selected' : undefined}
-              aria-pressed={key === icon}
-              aria-label={label}
-              title={label}
-              onClick={() => setIcon(key === icon ? null : key)}
-            >
-              <Icon weight="duotone" aria-hidden="true" />
-            </button>
-          ))}
+        <div className="icon-picker" role="group" aria-label="Icone del giorno">
+          {ICONS.map(({ key, label, Icon }) => {
+            const selected = icons.includes(key)
+            return (
+              <button
+                key={key}
+                type="button"
+                className={selected ? 'selected' : undefined}
+                aria-pressed={selected}
+                aria-label={label}
+                title={label}
+                disabled={!selected && full}
+                onClick={() => toggle(key)}
+              >
+                <Icon weight="duotone" aria-hidden="true" />
+              </button>
+            )
+          })}
         </div>
 
-        {icon ? (
+        {icons.length > 0 ? (
           <label className="note">
             Nota (facoltativa)
             <textarea rows={3} maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
         ) : (
-          <p className="hint">Scegli un'icona per poter aggiungere una nota.</p>
+          <p className="hint">Scegli una o più icone (fino a {MAX_ICONS_PER_DAY}): tocca di nuovo un'icona per toglierla.</p>
         )}
 
         {error && <p className="error" role="alert">{error}</p>}
@@ -125,7 +136,7 @@ export default function DayEditor({ date, box, entry, onSaved, onClose }: Props)
               Togli
             </button>
           )}
-          <button type="submit" className="button primary" disabled={busy || !icon}>Salva</button>
+          <button type="submit" className="button primary" disabled={busy || icons.length === 0}>Salva</button>
         </div>
       </form>
     </dialog>

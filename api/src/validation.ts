@@ -20,8 +20,16 @@ export const refreshBody = z.object({ refreshToken: z.string().min(1).max(200) }
 
 export const anonymousBody = z.object({ device: z.string().max(100).optional() }).optional();
 
+/** Quante icone può avere al massimo un giorno. */
+export const MAX_ICONS_PER_DAY = 10;
+
 export const entryBody = z.object({
-  icon: z.enum(ICON_KEYS),
+  // Da 1 a 10 icone, nell'ordine scelto, ognuna una volta sola.
+  icons: z
+    .array(z.enum(ICON_KEYS))
+    .min(1)
+    .max(MAX_ICONS_PER_DAY)
+    .refine((list) => new Set(list).size === list.length, "icone ripetute"),
   note: z
     .string()
     .trim()

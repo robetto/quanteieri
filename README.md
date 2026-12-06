@@ -1,6 +1,6 @@
 # Quanteieri
 
-Calendario personale: per ogni giorno scegli un'icona e, se vuoi, scrivi una nota. Poi guardi le statistiche.
+Calendario personale: per ogni giorno scegli una o più icone e, se vuoi, scrivi una nota. Poi guardi le statistiche.
 
 Tre progetti separati, ognuno con il suo `package.json`:
 

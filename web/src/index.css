@@ -88,7 +88,18 @@ textarea { resize: none; }
 .date-day { display: inline-flex; align-items: center; gap: 5px; margin: 10px; padding: 4px 12px; border-radius: 100px; border: 1px solid rgb(var(--glass) / 0.1); box-shadow: inset 0 0 8px 4px rgb(0 0 0 / 0.04), inset 0 0 6px 4px rgb(0 0 0 / 0.02); }
 .date-day-of-month { color: var(--ink); font-size: 1.1em; }
 .date-day-of-week { color: var(--ink-dark); font-size: 0.8em; font-weight: 700; text-transform: uppercase; text-shadow: none; }
-.date-icon { flex: 1 1 0; min-height: 0; width: 100%; padding: 0 22%; color: var(--ink); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18)); }
+/* Icone del giorno: una sola è grande, più icone si dividono lo spazio su una o due righe */
+.date-icons { --cols: 1; flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 3px; padding: 0 8px 6px; color: var(--ink); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18)); }
+.date-icons svg { width: 100%; height: 100%; }
+.date-icons[data-count="1"] { padding: 0 22%; }
+.date-icons[data-count="2"] { --cols: 2; }
+.date-icons[data-count="3"], .date-icons[data-count="5"], .date-icons[data-count="6"] { --cols: 3; }
+.date-icons[data-count="4"], .date-icons[data-count="7"], .date-icons[data-count="8"] { --cols: 4; }
+.date-icons[data-count="9"], .date-icons[data-count="10"] { --cols: 5; }
+.date-more { display: none; }
+.date { position: relative; }
+.date-title.compact { position: absolute; right: 12px; top: 12px; width: auto; padding: 0; }
+.date-title.compact .date-title-text { display: none; }
 .date-title { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 10px 10px; }
 .date-title-dot { flex-shrink: 0; width: 5px; height: 5px; border-radius: 5px; background-color: var(--ink); }
 .date-title-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9em; color: var(--ink); }
@@ -108,8 +119,11 @@ textarea { resize: none; }
   .date-day { margin: 3px auto 0; padding: 0; border: 0; box-shadow: none; }
   .date-day-of-month { font-size: 0.75em; }
   .date-day-of-week, .date-title-text { display: none; }
-  .date-icon { padding: 0 14% 2px; }
-  .date-title { position: absolute; padding: 0; width: auto; right: 5px; top: 5px; }
+  /* Non c'è posto per tutte: la prima icona e quante altre ce ne sono */
+  .date-icons, .date-icons[data-count] { --cols: 1; position: relative; gap: 0; padding: 0 14% 2px; }
+  .date-icons svg:not(:first-child) { display: none; }
+  .date-more { display: block; position: absolute; right: 2px; bottom: 1px; font-size: 0.6em; font-weight: 700; line-height: 1; color: var(--ink); }
+  .date-title, .date-title.compact { position: absolute; padding: 0; width: auto; right: 5px; top: 5px; }
   .date-title-dot { width: 4px; height: 4px; }
   .active-day-indicator { height: 3px; margin: 0 6px; }
 }
@@ -146,7 +160,8 @@ textarea { resize: none; }
 .day-editor .close { flex-shrink: 0; width: 36px; height: 36px; font: inherit; font-size: 22px; line-height: 1; color: var(--ink); background: rgb(var(--glass) / 0.15); border: 1px solid rgb(var(--glass) / 0.25); border-radius: 50%; cursor: pointer; }
 .icon-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .icon-picker button { aspect-ratio: 1; display: grid; place-items: center; padding: 0; color: var(--ink); background: rgb(var(--glass) / 0.1); border: 1px solid rgb(var(--glass) / 0.15); border-radius: 16px; cursor: pointer; transition: background-color 200ms, transform 200ms; }
-.icon-picker button:hover { background: rgb(var(--glass) / 0.22); transform: translateY(-2px); }
+.icon-picker button:disabled { opacity: 0.35; cursor: default; }
+.icon-picker button:enabled:hover { background: rgb(var(--glass) / 0.22); transform: translateY(-2px); }
 .icon-picker button svg { width: 52%; height: 52%; }
 .icon-picker button.selected { background: var(--ink); border-color: var(--ink); color: var(--ink-dark); }
 .note textarea { width: 100%; }

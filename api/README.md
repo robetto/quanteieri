@@ -27,7 +27,7 @@ npm test
 | `POST /auth/refresh` | no | `{ refreshToken }` → nuovi token |
 | `POST /auth/logout` | no | `{ refreshToken }` → chiude la sessione |
 | `GET /entries?from=AAAA-MM-GG&to=AAAA-MM-GG` | sì | Giorni dell'intervallo (max 400 giorni) |
-| `PUT /entries/:date` | sì | `{ icon, note? }` crea o sostituisce il giorno. Solo oggi e i giorni passati fino a 5 anni indietro, altrimenti `400 date_not_editable` |
+| `PUT /entries/:date` | sì | `{ icons, note? }` crea o sostituisce il giorno: `icons` è un elenco da 1 a 10 chiavi, senza ripetizioni. Solo oggi e i giorni passati fino a 5 anni indietro, altrimenti `400 date_not_editable` |
 | `DELETE /entries/:date` | sì | Cancella il giorno |
 | `GET /stats?from=&to=` | sì | Totale, conteggi per icona, per mese, serie più lunga. Senza date: tutto |
 | `GET /settings`, `PUT /settings` | sì | Oggetto JSON libero (max 10 KB) |

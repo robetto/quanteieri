@@ -54,15 +54,18 @@ export function clampMonth(month: string | null, now = today()): string {
 
 export type Cell = { date: string; inMonth: boolean }
 
+/** Ogni mese è disegnato su 6 settimane, così il calendario ha sempre la stessa misura. */
+export const GRID_WEEKS = 6
+
 /**
- * Le settimane intere (da lunedì a domenica) che contengono il mese:
+ * Sei settimane intere (da lunedì a domenica) a partire da quella che contiene il primo del mese:
  * i giorni dei mesi vicini che le completano hanno `inMonth: false`.
  */
 export function monthGrid(month: string): Cell[] {
   const first = parse(month)
   const start = new Date(first.getFullYear(), first.getMonth(), 1 - ((first.getDay() + 6) % 7))
   const cells: Cell[] = []
-  for (const d = start; cells.length % 7 !== 0 || monthOf(toISO(d)) <= month; d.setDate(d.getDate() + 1)) {
+  for (const d = start; cells.length < GRID_WEEKS * 7; d.setDate(d.getDate() + 1)) {
     const date = toISO(d)
     cells.push({ date, inMonth: monthOf(date) === month })
   }

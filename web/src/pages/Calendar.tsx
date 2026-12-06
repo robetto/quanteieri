@@ -3,11 +3,11 @@ import { useSearchParams } from 'react-router'
 import DayEditor, { type Box } from '../components/DayEditor'
 import { api } from '../lib/api'
 import {
-  WEEKDAYS, addMonths, clampMonth, isEditable, monthGrid, monthLabel, monthLimits, monthOf, monthRange, today, weekdayOf,
+  GRID_WEEKS, WEEKDAYS, addMonths, clampMonth, isEditable, monthGrid, monthLabel, monthLimits, monthOf, monthRange, today, weekdayOf,
 } from '../lib/dates'
 import { ICON_BY_KEY } from '../lib/icons'
 
-export type Entry = { date: string; icon: string; note: string | null }
+export type Entry = { date: string; icons: string[]; note: string | null }
 type Entries = Record<string, Entry>
 /** Giorno ingrandito: come spostare il calendario e dove disegnare la scheda. */
 type Opened = { date: string; transform: string; box: Box }
@@ -109,7 +109,7 @@ export default function Calendar() {
     <section
       ref={stage}
       className={opened ? 'stage zoomed' : 'stage'}
-      style={{ '--rows': cells.length / 7 } as CSSProperties}
+      style={{ '--rows': GRID_WEEKS } as CSSProperties}
     >
       <header className="calendar-head">
         <h1 aria-live="polite">{monthLabel(month)}</h1>
@@ -141,7 +141,7 @@ export default function Calendar() {
         {WEEKDAYS.map((w) => <span key={w} className="weekday" aria-hidden="true">{w}</span>)}
         {cells.map(({ date, inMonth }) => {
           const entry = inMonth ? entries?.[date] : undefined
-          const icon = entry ? ICON_BY_KEY[entry.icon] : undefined
+          const icons = (entry?.icons ?? []).flatMap((key) => ICON_BY_KEY[key] ?? [])
           // Si aprono solo oggi e i giorni passati del mese mostrato.
           const editable = inMonth && !!entries && isEditable(date, now)
           const classes = [
@@ -157,7 +157,7 @@ export default function Calendar() {
               type="button"
               className={classes}
               disabled={!editable}
-              aria-label={editable ? `${Number(date.slice(8))} ${monthLabel(month)}${icon ? `, ${icon.label}` : ''}` : undefined}
+              aria-label={editable ? `${Number(date.slice(8))} ${monthLabel(month)}${icons.map((i) => `, ${i.label}`).join('')}` : undefined}
               onClick={(e) => open(date, e.currentTarget)}
             >
               <div className="date">
@@ -165,9 +165,15 @@ export default function Calendar() {
                   <span className="date-day-of-month">{Number(date.slice(8))}</span>
                   <span className="date-day-of-week">{weekdayOf(date)}</span>
                 </div>
-                {icon && <icon.Icon className="date-icon" weight="duotone" aria-hidden="true" />}
+                {icons.length > 0 && (
+                  <div className="date-icons" data-count={icons.length}>
+                    {icons.map(({ key, Icon }) => <Icon key={key} weight="duotone" aria-hidden="true" />)}
+                    {icons.length > 1 && <span className="date-more">+{icons.length - 1}</span>}
+                  </div>
+                )}
                 {entry?.note && (
-                  <div className="date-title">
+                  // Con tante icone non c'è posto per il testo: resta solo il puntino.
+                  <div className={icons.length > 4 ? 'date-title compact' : 'date-title'}>
                     <span className="date-title-dot" />
                     <span className="date-title-text">{entry.note}</span>
                   </div>
