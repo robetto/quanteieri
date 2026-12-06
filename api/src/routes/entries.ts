@@ -7,8 +7,26 @@ type EntryRow = { date: string; icon: string; note: string | null; updated_at: s
 
 const toEntry = (r: EntryRow) => ({ date: r.date, icon: r.icon, note: r.note, updatedAt: r.updated_at });
 
+/** Quanti anni indietro si può ancora scrivere un giorno. */
+export const EDITABLE_YEARS_BACK = 5;
+
+const DAY_MS = 864e5;
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * Si possono scrivere solo oggi e i giorni passati, fino a 5 anni indietro.
+ * Il server ragiona in UTC e non conosce il fuso dell'utente, quindi lascia
+ * un giorno di margine ai due estremi: il controllo preciso lo fa il client.
+ */
+export function isWritableDate(date: string, now: Date): boolean {
+  const latest = iso(new Date(now.getTime() + DAY_MS));
+  const oldest = new Date(now.getTime() - DAY_MS);
+  oldest.setUTCFullYear(oldest.getUTCFullYear() - EDITABLE_YEARS_BACK);
+  return date <= latest && date >= iso(oldest);
+}
+
 /** Rotte protette: l'utente arriva da requireAuth. */
-export async function entryRoutes(api: FastifyInstance, { db }: { db: DB }) {
+export async function entryRoutes(api: FastifyInstance, { db, now }: { db: DB; now: () => Date }) {
   api.get("/entries", async (req) => {
     const { from, to } = range.parse(req.query);
     const rows = db
@@ -18,9 +36,10 @@ export async function entryRoutes(api: FastifyInstance, { db }: { db: DB }) {
   });
 
   // Crea o sostituisce la voce di un giorno.
-  api.put("/entries/:date", async (req) => {
+  api.put("/entries/:date", async (req, reply) => {
     const { date } = dateParam.parse(req.params);
     const { icon, note } = entryBody.parse(req.body);
+    if (!isWritableDate(date, now())) return reply.code(400).send({ error: "date_not_editable" });
     db.prepare(
       `INSERT INTO entries (id, user_id, date, icon, note) VALUES (?, ?, ?, ?, ?)
        ON CONFLICT (user_id, date) DO UPDATE SET

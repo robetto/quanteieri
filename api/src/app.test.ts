@@ -3,13 +3,16 @@ import { describe, test } from "node:test";
 import { buildApp } from "./app.js";
 import { signAccessToken, verifyAccessToken } from "./auth.js";
 import { openDatabase } from "./db.js";
+import { isWritableDate } from "./routes/entries.js";
 import { longestStreak } from "./routes/stats.js";
 
 const SECRET = "segreto-di-test-lungo-almeno-32-caratteri";
+// "Oggi" nei test: le date usate qui sotto (2026 e inizio 2027) sono tutte passate.
+const NOW = new Date("2027-06-15T12:00:00Z");
 
 function setup() {
   const db = openDatabase(":memory:");
-  const app = buildApp(db, { jwtSecret: SECRET, rateLimit: false });
+  const app = buildApp(db, { jwtSecret: SECRET, rateLimit: false, now: () => NOW });
   const call = async (method: string, url: string, opts: { token?: string; body?: unknown } = {}) => {
     const res = await app.inject({
       method: method as "GET",
@@ -146,6 +149,22 @@ describe("giorni", () => {
     assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { icon: "ball", note: "x".repeat(501) } })).status, 400);
     assert.equal((await call("GET", "/entries?from=2026-12-31&to=2026-12-01", { token })).status, 400);
     assert.equal((await call("GET", "/entries?from=2020-01-01&to=2026-12-01", { token })).status, 400);
+  });
+
+  test("non si scrivono i giorni futuri né quelli più vecchi di 5 anni", async () => {
+    assert.equal(isWritableDate("2027-06-15", NOW), true);
+    assert.equal(isWritableDate("2027-06-16", NOW), true); // margine per i fusi orari
+    assert.equal(isWritableDate("2027-06-17", NOW), false);
+    assert.equal(isWritableDate("2022-06-14", NOW), true);
+    assert.equal(isWritableDate("2022-06-13", NOW), false);
+
+    const { call } = setup();
+    const { accessToken: token } = await register(call);
+    const future = await call("PUT", "/entries/2027-07-01", { token, body: { icon: "ball" } });
+    assert.equal(future.status, 400);
+    assert.equal(future.body.error, "date_not_editable");
+    assert.equal((await call("PUT", "/entries/2020-01-01", { token, body: { icon: "ball" } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2027-06-15", { token, body: { icon: "ball" } })).status, 200);
   });
 
   test("ogni utente vede solo i propri giorni", async () => {

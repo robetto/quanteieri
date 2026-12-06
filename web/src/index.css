@@ -1,35 +1,162 @@
-/* Stile provvisorio: la guida di stile è uno step della fase 5 (vedi ROADMAP.md). */
+/* Stile ripreso dall'esempio in ../stile-interfaccia-web ("Click To Zoom Calendar"):
+   sfondo scuro con immagine sfumata, pannelli di vetro, carattere Rubik.
+   I colori passano tutti da queste variabili: i temi delle impostazioni le cambieranno. */
 :root {
-  font-family: system-ui, sans-serif;
-  color-scheme: light dark;
-  --bg: #f7f6f3;
-  --fg: #1d1d1f;
-  --muted: #6e6e73;
-  --card: #ffffff;
-  --accent: #5b5bd6;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #141416; --fg: #f2f2f4; --muted: #9a9aa2; --card: #1f1f23; }
+  --bg: #141414;
+  --bg-image: url('/sfondi/aurora.jpg');
+  --bg-opacity: 0.7;
+  --ink: #ffffff;
+  --ink-soft: rgb(255 255 255 / 0.78);
+  --ink-dark: #282828;
+  --glass: 255 255 255;
+  --shade: 20 20 20;
+  --indicator: #e1f5fe;
+  --danger: #ffd9d6;
+  --nav-h: 56px;
+  --pad: 20px;
+  --gap: 10px;
+  font-family: 'Rubik', system-ui, sans-serif;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); }
-.layout { max-width: 960px; margin: 0 auto; padding: 24px; }
-nav { display: flex; gap: 16px; align-items: center; margin-bottom: 32px; }
-nav a { color: var(--muted); text-decoration: none; }
-nav a.active { color: var(--fg); font-weight: 600; }
-.brand { font-weight: 700; margin-right: auto; }
-.muted { color: var(--muted); }
-.icon-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-.icon-grid li { background: var(--card); border-radius: 16px; padding: 16px; display: grid; justify-items: center; gap: 8px; color: var(--accent); }
-.icon-grid span { color: var(--fg); font-size: 14px; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); text-shadow: 0 1px 2px rgb(0 0 0 / 0.18); }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--bg-image) center / cover; opacity: var(--bg-opacity); }
+h1, h2 { font-weight: 500; }
+a { color: var(--ink); }
+.muted { color: var(--ink-soft); }
+.small { font-size: 14px; }
+.error { color: var(--danger); font-weight: 500; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* Accesso e registrazione */
-a { color: var(--accent); }
-.error { color: #c0392b; }
-button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
-.account { max-width: 360px; }
+/* Menu */
+nav { position: fixed; inset: 0 0 auto; z-index: 2; height: var(--nav-h); display: flex; gap: 20px; align-items: center; padding: 0 24px; white-space: nowrap; overflow-x: auto; }
+nav a { color: var(--ink-soft); text-decoration: none; }
+nav a.active { color: var(--ink); font-weight: 500; }
+.brand { font-weight: 700; margin-right: auto; }
+main { padding: calc(var(--nav-h) + 16px) 16px 32px; }
+
+/* Bottoni */
+.button { display: inline-block; font: inherit; font-weight: 500; text-align: center; text-decoration: none; text-shadow: inherit; padding: 10px 18px; border-radius: 100px; border: 1px solid rgb(var(--glass) / 0.25); background: rgb(var(--glass) / 0.15); color: var(--ink); cursor: pointer; transition: background-color 250ms; }
+.button:hover:not(:disabled) { background: rgb(var(--glass) / 0.28); }
+.button.primary { background: var(--ink); border-color: var(--ink); color: var(--ink-dark); text-shadow: none; }
+.button.primary:hover:not(:disabled) { background: rgb(var(--glass) / 0.85); }
+.button.ghost { background: transparent; border-color: transparent; }
+.button.danger { color: var(--danger); }
+.button:disabled { opacity: 0.4; cursor: default; }
+button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; cursor: pointer; }
+
+/* Pagine semplici: un pannello di vetro al centro */
+main > section:not(.stage) { max-width: 420px; margin: 6vh auto 0; padding: 28px; border-radius: 20px; background: rgb(var(--glass) / 0.15); border: 1px solid rgb(var(--glass) / 0.15); box-shadow: rgb(17 12 46 / 0.15) 0 48px 100px 0; }
+main > section:not(.stage) h1 { margin-top: 0; }
+.welcome { text-align: center; }
+.welcome-actions { display: grid; gap: 12px; margin: 28px 0 16px; }
 .account form { display: grid; gap: 16px; margin: 24px 0; }
-.account label { display: grid; gap: 6px; font-size: 14px; }
-.account input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--muted); background: var(--card); color: var(--fg); }
-.account button[type='submit'] { font: inherit; font-weight: 600; padding: 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; }
-.account button[type='submit']:disabled { opacity: 0.6; cursor: default; }
+.account label, .note { display: grid; gap: 6px; font-size: 14px; }
+input, textarea { font: inherit; padding: 10px 14px; border-radius: 12px; border: 1px solid rgb(var(--glass) / 0.25); background: rgb(var(--shade) / 0.3); color: var(--ink); }
+textarea { resize: none; }
+
+/* Calendario: occupa tutto lo schermo sotto il menu, come nell'esempio */
+.stage { position: fixed; inset: var(--nav-h) 0 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding-bottom: 16px; }
+.stage {
+  /* Lato di una casella: al massimo 160px, altrimenti quanto basta per far stare 7 colonne e tutte le righe. */
+  --cell: max(36px, min(
+    160px,
+    (100vw - 32px - 2 * var(--pad) - 6 * var(--gap)) / 7,
+    (100vh - var(--nav-h) - 110px - 2 * var(--pad) - (var(--rows) - 1) * var(--gap)) / var(--rows)
+  ));
+}
+.calendar-head { width: calc(7 * var(--cell) + 6 * var(--gap) + 2 * var(--pad)); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; transition: opacity 250ms; }
+.calendar-head h1 { margin: 0; font-size: 28px; }
+.calendar-nav { display: flex; gap: 8px; }
+.stage.zoomed .calendar-head, .stage.zoomed .weekday { opacity: 0; pointer-events: none; }
+
+.calendar-dates { flex-shrink: 0; display: grid; grid-template-columns: repeat(7, var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); padding: var(--pad); background: rgb(var(--glass) / 0.15); border: 1px solid rgb(var(--glass) / 0.15); border-radius: 20px; box-shadow: rgb(17 12 46 / 0.15) 0 48px 100px 0; transition: transform 400ms ease-in-out; }
+.calendar-dates.loading .date > :not(.date-day) { opacity: 0; }
+.weekday { display: none; }
+
+.date-wrapper { --r: 26px; container-type: size; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; padding: var(--gap); font: inherit; color: inherit; text-shadow: inherit; background: transparent; border: none; border-radius: var(--r); box-shadow: inset 0 0 6px 2px rgb(0 0 0 / 0.03), inset 0 0 10px 8px rgb(0 0 0 / 0.02); overflow: hidden; transition: transform 250ms; }
+.date-wrapper:enabled { cursor: pointer; }
+.date-wrapper:enabled:hover, .date-wrapper:enabled:focus-visible { transform: translateY(-5px); }
+.date-wrapper:enabled:hover .date, .date-wrapper:enabled:focus-visible .date { background-color: rgb(var(--glass) / 0.15); border-color: rgb(var(--glass) / 0.25); }
+.date-wrapper.other-month { opacity: 0.35; }
+.date-wrapper.locked { opacity: 0.6; }
+.stage.zoomed .date-wrapper { transform: none; }
+
+.date { flex-grow: 1; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; overflow: hidden; background-color: rgb(var(--glass) / 0.1); border: 1px solid rgb(var(--glass) / 0.1); border-radius: calc(var(--r) - 6px); box-shadow: 0 48px 100px 0 rgb(17 12 46 / 0.02); transition: background-color 250ms; }
+.date > * { transition: opacity 200ms; }
+.date-wrapper.selected .date > * { opacity: 0; }
+.date-day { display: inline-flex; align-items: center; gap: 5px; margin: 10px; padding: 4px 12px; border-radius: 100px; border: 1px solid rgb(var(--glass) / 0.1); box-shadow: inset 0 0 8px 4px rgb(0 0 0 / 0.04), inset 0 0 6px 4px rgb(0 0 0 / 0.02); }
+.date-day-of-month { color: var(--ink); font-size: 1.1em; }
+.date-day-of-week { color: var(--ink-dark); font-size: 0.8em; font-weight: 700; text-transform: uppercase; text-shadow: none; }
+.date-icon { flex: 1 1 0; min-height: 0; width: 100%; padding: 0 22%; color: var(--ink); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18)); }
+.date-title { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 10px 10px; }
+.date-title-dot { flex-shrink: 0; width: 5px; height: 5px; border-radius: 5px; background-color: var(--ink); }
+.date-title-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9em; color: var(--ink); }
+.active-day-indicator { flex-shrink: 0; height: 5px; margin: 0 20px; border-radius: 5px; background-color: var(--indicator); }
+
+/* Caselle medie */
+@container (max-width: 130px) {
+  .date-day { gap: 3px; margin: 8px; padding: 3px 9px; }
+  .date-day-of-month { font-size: 1em; }
+  .date-day-of-week { font-size: 0.7em; }
+  .date-title { padding: 2px 8px 8px; }
+  .date-title-text { font-size: 0.8em; }
+  .active-day-indicator { margin: 0 10px; }
+}
+/* Caselle piccole (telefono): solo numero e icona; i giorni della settimana vanno in cima */
+@container (max-width: 84px) {
+  .date-day { margin: 3px auto 0; padding: 0; border: 0; box-shadow: none; }
+  .date-day-of-month { font-size: 0.75em; }
+  .date-day-of-week, .date-title-text { display: none; }
+  .date-icon { padding: 0 14% 2px; }
+  .date-title { position: absolute; padding: 0; width: auto; right: 5px; top: 5px; }
+  .date-title-dot { width: 4px; height: 4px; }
+  .active-day-indicator { height: 3px; margin: 0 6px; }
+}
+@media (max-width: 1400px) {
+  :root { --pad: 16px; --gap: 8px; }
+  .calendar-dates { border-radius: 16px; }
+  .date-wrapper { --r: 16px; }
+  .date-wrapper:enabled:hover, .date-wrapper:enabled:focus-visible { transform: translateY(-3px); }
+}
+@media (max-width: 760px) {
+  :root { --pad: 8px; --gap: 4px; }
+  nav { gap: 14px; padding: 0 12px; font-size: 14px; justify-content: center; }
+  nav a ~ .brand, nav .brand:has(~ a) { display: none; }
+  .calendar-head h1 { font-size: 22px; }
+  .button { padding: 8px 14px; }
+  .date-wrapper { --r: 10px; padding: 2px; gap: 2px; position: relative; box-shadow: none; }
+  .date { border-radius: 8px; }
+  .calendar-dates { grid-template-rows: auto; }
+  .weekday { display: block; transition: opacity 250ms; text-align: center; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+  .stage { --cell: max(36px, min(
+    (100vw - 16px - 2 * var(--pad) - 6 * var(--gap)) / 7,
+    (100vh - var(--nav-h) - 150px - 2 * var(--pad) - var(--rows) * var(--gap)) / var(--rows)
+  )); }
+}
+
+/* Giorno ingrandito: sta esattamente sopra la scheda del calendario dopo lo zoom */
+.day-editor { position: fixed; margin: 0; padding: 0; max-width: none; max-height: none; overflow: hidden; border: 0; color: var(--ink); background: rgb(var(--shade) / 0.3); backdrop-filter: blur(14px); animation: day-editor-in 250ms ease 280ms backwards; }
+.day-editor::backdrop { background: transparent; }
+@keyframes day-editor-in { from { opacity: 0; } }
+.day-editor form { height: 100%; display: flex; flex-direction: column; gap: 14px; padding: clamp(14px, 5%, 28px); overflow-y: auto; }
+.day-editor header { display: flex; align-items: center; gap: 12px; }
+.day-editor header .date-day { margin: 0; flex-shrink: 0; font-size: 1.25em; }
+.day-editor h2 { margin: 0; flex: 1; font-size: 1.05em; }
+.day-editor .close { flex-shrink: 0; width: 36px; height: 36px; font: inherit; font-size: 22px; line-height: 1; color: var(--ink); background: rgb(var(--glass) / 0.15); border: 1px solid rgb(var(--glass) / 0.25); border-radius: 50%; cursor: pointer; }
+.icon-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.icon-picker button { aspect-ratio: 1; display: grid; place-items: center; padding: 0; color: var(--ink); background: rgb(var(--glass) / 0.1); border: 1px solid rgb(var(--glass) / 0.15); border-radius: 16px; cursor: pointer; transition: background-color 200ms, transform 200ms; }
+.icon-picker button:hover { background: rgb(var(--glass) / 0.22); transform: translateY(-2px); }
+.icon-picker button svg { width: 52%; height: 52%; }
+.icon-picker button.selected { background: var(--ink); border-color: var(--ink); color: var(--ink-dark); }
+.note textarea { width: 100%; }
+.hint { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.day-editor .error { margin: 0; }
+.day-editor-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: auto; }
+.day-editor-actions .danger { margin-right: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-dates, .date-wrapper, .date, .date > *, .calendar-head, .button, .icon-picker button { transition: none; }
+  .date-wrapper:enabled:hover, .date-wrapper:enabled:focus-visible, .icon-picker button:hover { transform: none; }
+  .day-editor { animation: none; }
+}

@@ -16,3 +16,8 @@ export const ICONS: { key: string; label: string; Icon: Icon }[] = [
   { key: 'music', label: 'Musica', Icon: MusicNote },
   { key: 'ghost', label: 'Fantasma', Icon: Ghost },
 ]
+
+/** Dalla chiave salvata nel database all'icona. */
+export const ICON_BY_KEY: Record<string, (typeof ICONS)[number] | undefined> = Object.fromEntries(
+  ICONS.map((i) => [i.key, i]),
+)

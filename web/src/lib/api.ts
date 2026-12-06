@@ -1,4 +1,5 @@
 // Client dell'API: tiene la sessione (utente e token) e la rinnova da solo.
+// Senza sessione non si entra: si accede, ci si registra o si procede come ospite.
 // Indirizzo dell'API: in sviluppo il proxy di Vite, in produzione lo stesso dominio.
 const BASE = import.meta.env.VITE_API_URL ?? '/api/v1'
 const STORAGE_KEY = 'quanteieri.session'
@@ -79,8 +80,8 @@ async function read<T>(res: Response): Promise<T> {
 
 let starting: Promise<Session> | null = null
 
-/** Restituisce la sessione; se non c'è, crea un utente anonimo. */
-export function ensureSession(): Promise<Session> {
+/** "Procedi come ospite": crea un utente anonimo, se non c'è già una sessione. */
+export function continueAsGuest(): Promise<Session> {
   if (session) return Promise.resolve(session)
   starting ??= send('/auth/anonymous', { method: 'POST', body: { device: 'web' } })
     .then((res) => read<Session>(res))
@@ -124,7 +125,8 @@ function refresh(): Promise<Session | null> {
 
 /** Chiamata a una rotta protetta. Se il token di accesso è scaduto lo rinnova e riprova una volta. */
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
-  let current = await ensureSession()
+  let current = session
+  if (!current) throw new ApiError(401, 'session_expired')
   let res = await send(path, options, current.accessToken)
   if (res.status === 401) {
     const renewed = await refresh()
@@ -160,12 +162,11 @@ export async function register(email: string, password: string): Promise<void> {
   setSession(await read<Session>(res))
 }
 
-/** Chiude la sessione sul server e riparte da un nuovo utente anonimo. */
+/** Chiude la sessione, anche sul server. */
 export async function logout(): Promise<void> {
   const current = session
   setSession(null)
   if (current) {
     await send('/auth/logout', { method: 'POST', body: { refreshToken: current.refreshToken } }).catch(() => {})
   }
-  await ensureSession()
 }
