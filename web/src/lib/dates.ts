@@ -32,6 +32,13 @@ export function isEditable(date: string, now = today()): boolean {
   return date <= now && date >= oldestEditable(now)
 }
 
+/** Il giorno che viene `n` giorni dopo (o prima, con `n` negativo). */
+export function shiftDays(date: string, n: number): string {
+  const d = parse(date)
+  d.setDate(d.getDate() + n)
+  return toISO(d)
+}
+
 export const monthOf = (date: string) => date.slice(0, 7)
 
 export function addMonths(month: string, n: number): string {
