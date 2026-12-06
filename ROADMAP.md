@@ -3,7 +3,7 @@
 Stato aggiornato al 6 dicembre 2026. Quando uno step è finito, spunta la casella.
 
 Ordine deciso: **prima il sito, completo e pubblicato; poi l'app Android.**
-Lo stile grafico è quello dell'esempio in `stile-interfaccia-web/` ("Click To Zoom Calendar").
+Lo stile grafico riprende un esempio fornito all'inizio del progetto ("Click To Zoom Calendar").
 
 | Fase | Cosa | Stato |
 | --- | --- | --- |
