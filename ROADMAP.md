@@ -13,13 +13,13 @@ Lo stile grafico è quello dell'esempio in `stile-interfaccia-web/` ("Click To Z
 | 4 | Sito: accesso, registrazione, ospite | Fatta |
 | 5 | Sito: calendario | Fatta, da rivedere insieme |
 | 6 | Sito: statistiche | API fatta, pagina da fare |
-| 7 | Sito: impostazioni e temi | API fatta, pagina da fare |
+| 7 | Sito: impostazioni e temi | Fatta, da rivedere insieme |
 | 8 | Pubblicazione di API e sito sulla VPS | Da fare |
 | 9 | App Android | Solo l'accesso, il resto da fare |
 | 10 | Pubblicazione su Google Play | Da fare |
 | 11 | Icone personalizzate | Più avanti |
 
-Il codice delle fasi 2-5 è nelle PR #2, #3 e #4: vanno unite in `main` in quest'ordine.
+Il codice delle fasi 2-7 è nelle PR #2, #3, #4 e #5: vanno unite in `main` in quest'ordine.
 
 ## Fase 1: struttura dei tre progetti
 
@@ -82,12 +82,15 @@ Il codice delle fasi 2-5 è nelle PR #2, #3 e #4: vanno unite in `main` in quest
 
 - [x] API: `GET` e `PUT /settings`, oggetto JSON libero
 - [x] API: `GET /me` e `DELETE /me` per profilo e cancellazione dell'account
-- [ ] Temi già pronti; quello predefinito ha i colori dell'esempio
-- [ ] Tema personalizzato: scelta dei colori
-- [ ] Tema salvato nelle impostazioni dell'utente e applicato a tutto il sito
-- [ ] Cambio email e password (manca anche nell'API)
-- [ ] Esportazione dei propri dati
-- [ ] Cancellazione dell'account (richiesta anche da Google Play)
+- [x] API: `PUT /me/email`, `PUT /me/password`, `GET /me/export`
+- [x] Sei temi già pronti; quello predefinito (Aurora) ha i colori e la foto dell'esempio
+- [x] Tema personalizzato: sei colori a scelta, partendo da un tema pronto
+- [x] Tema salvato nelle impostazioni dell'utente e applicato a tutto il sito
+- [x] Cambio email e password, confermati con la password attuale
+- [x] Esportazione dei propri dati in un file JSON
+- [x] Cancellazione dell'account o dei dati dell'ospite (richiesta anche da Google Play)
+- [x] Provato in Chrome su schermo grande e telefono
+- [ ] Revisione insieme: colori dei temi, testi, dettagli da correggere
 
 ## Fase 8: pubblicazione di API e sito sulla VPS
 

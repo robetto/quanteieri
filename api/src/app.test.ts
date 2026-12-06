@@ -227,6 +227,58 @@ describe("impostazioni e account", () => {
     assert.deepEqual((await call("GET", "/settings", { token })).body, { settings: { theme: "dark", weekStart: 1 } });
   });
 
+  test("cambio email: serve la password e l'email non deve essere di un altro", async () => {
+    const { call } = setup();
+    const { accessToken: token } = await register(call);
+    await register(call, "luigi@example.com");
+    const put = (body: unknown) => call("PUT", "/me/email", { token, body });
+
+    assert.equal((await put({ email: "nuova@example.com", password: "sbagliata" })).body.error, "wrong_password");
+    assert.equal((await put({ email: "luigi@example.com", password: "password123" })).status, 409);
+    const ok = await put({ email: " Nuova@Example.com ", password: "password123" });
+    assert.equal(ok.body.user.email, "nuova@example.com");
+    assert.equal((await call("POST", "/auth/login", { body: { email: "nuova@example.com", password: "password123" } })).status, 200);
+    assert.equal((await call("POST", "/auth/login", { body: { email: "mario@example.com", password: "password123" } })).status, 401);
+
+    const anon = (await call("POST", "/auth/anonymous")).body;
+    const guest = await call("PUT", "/me/email", { token: anon.accessToken, body: { email: "a@example.com", password: "x" } });
+    assert.equal(guest.body.error, "not_registered");
+  });
+
+  test("cambio password: chiude le altre sessioni e vale la nuova", async () => {
+    const { call } = setup();
+    const first = await register(call);
+    const put = (body: unknown) => call("PUT", "/me/password", { token: first.accessToken, body });
+
+    assert.equal((await put({ currentPassword: "sbagliata", newPassword: "nuovapassword" })).body.error, "wrong_password");
+    assert.equal((await put({ currentPassword: "password123", newPassword: "corta" })).status, 400);
+    const ok = await put({ currentPassword: "password123", newPassword: "nuovapassword" });
+    assert.equal(ok.status, 200);
+
+    assert.equal((await call("POST", "/auth/refresh", { body: { refreshToken: first.refreshToken } })).status, 401);
+    assert.equal((await call("POST", "/auth/refresh", { body: { refreshToken: ok.body.refreshToken } })).status, 200);
+    assert.equal((await call("POST", "/auth/login", { body: { email: "mario@example.com", password: "password123" } })).status, 401);
+    assert.equal((await call("POST", "/auth/login", { body: { email: "mario@example.com", password: "nuovapassword" } })).status, 200);
+  });
+
+  test("esportazione: profilo, impostazioni e tutti i giorni dell'utente", async () => {
+    const { call } = setup();
+    const { accessToken: token } = await register(call);
+    const other = await register(call, "luigi@example.com");
+    await call("PUT", "/entries/2026-12-06", { token, body: { items: [{ icon: "heart", note: "ciao" }] } });
+    await call("PUT", "/entries/2026-12-07", { token: other.accessToken, body: { items: [{ icon: "ufo" }] } });
+    await call("PUT", "/settings", { token, body: { theme: "notte" } });
+
+    const { body } = await call("GET", "/me/export", { token });
+    assert.equal(body.user.email, "mario@example.com");
+    assert.equal(body.user.password_hash, undefined);
+    assert.deepEqual(body.settings, { theme: "notte" });
+    assert.deepEqual(
+      body.entries.map((e: { date: string; items: unknown }) => [e.date, e.items]),
+      [["2026-12-06", [{ icon: "heart", note: "ciao" }]]],
+    );
+  });
+
   test("cancellare l'account cancella tutti i dati", async () => {
     const { call, db } = setup();
     const { accessToken: token } = await register(call);

@@ -1,6 +1,7 @@
 import { NavLink, Route, Routes } from 'react-router'
 import { logout } from './lib/api'
 import { useSession } from './lib/useSession'
+import { useSettings } from './lib/useSettings'
 import Account from './pages/Account'
 import Calendar from './pages/Calendar'
 import Settings from './pages/Settings'
@@ -9,6 +10,8 @@ import Welcome from './pages/Welcome'
 
 export default function App() {
   const user = useSession()
+  // Le impostazioni servono a tutto il sito: il tema si applica a ogni pagina.
+  const settings = useSettings(user)
 
   return (
     <div className="layout">
@@ -38,7 +41,7 @@ export default function App() {
             <>
               <Route path="/" element={<Calendar />} />
               <Route path="/statistiche" element={<Stats />} />
-              <Route path="/impostazioni" element={<Settings />} />
+              <Route path="/impostazioni" element={<Settings settings={settings} />} />
             </>
           ) : (
             // Senza sessione ogni pagina porta al benvenuto.

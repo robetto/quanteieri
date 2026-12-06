@@ -32,6 +32,9 @@ npm test
 | `GET /stats?from=&to=` | sì | Totale, conteggi per icona, per mese, serie più lunga. Senza date: tutto |
 | `GET /settings`, `PUT /settings` | sì | Oggetto JSON libero (max 10 KB) |
 | `GET /me` | sì | Profilo |
+| `PUT /me/email` | sì | `{ email, password }` cambia l'email. `400 wrong_password`, `409 email_taken` |
+| `PUT /me/password` | sì | `{ currentPassword, newPassword }` cambia la password, chiude tutte le sessioni e restituisce nuovi token |
+| `GET /me/export` | sì | Tutti i dati dell'utente: profilo, impostazioni, giorni |
 | `DELETE /me` | sì | Cancella account e tutti i dati |
 
 Errori: `400 { error: "invalid_input", issues: [...] }`, `401`, `409 email_taken`, `429` troppe richieste.
