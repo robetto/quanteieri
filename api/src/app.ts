@@ -58,7 +58,7 @@ export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
         priv.addHook("preHandler", requireAuth(db, secret));
         await priv.register(entryRoutes, { db, now: opts.now ?? (() => new Date()) });
         await priv.register(statsRoutes, { db });
-        await priv.register(meRoutes, { db });
+        await priv.register(meRoutes, { db, secret });
       });
     },
     { prefix: "/api/v1" },

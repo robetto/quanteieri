@@ -1,14 +1,67 @@
 import type { FastifyInstance } from "fastify";
 import type { DB } from "../db.js";
-import { settingsBody } from "../validation.js";
+import { hashPassword, issueTokens, verifyPassword } from "../auth.js";
+import { emailChange, passwordChange, settingsBody } from "../validation.js";
 
-type UserRow = { id: string; email: string | null; is_anonymous: number; created_at: string };
+type UserRow = {
+  id: string;
+  email: string | null;
+  password_hash: string | null;
+  is_anonymous: number;
+  created_at: string;
+};
+
+const toUser = (u: UserRow) => ({ id: u.id, email: u.email, isAnonymous: u.is_anonymous === 1, createdAt: u.created_at });
 
 /** Profilo e impostazioni. Rotte protette: l'utente arriva da requireAuth. */
-export async function meRoutes(api: FastifyInstance, { db }: { db: DB }) {
-  api.get("/me", async (req) => {
-    const u = db.prepare("SELECT id, email, is_anonymous, created_at FROM users WHERE id = ?").get(req.userId) as UserRow;
-    return { user: { id: u.id, email: u.email, isAnonymous: u.is_anonymous === 1, createdAt: u.created_at } };
+export async function meRoutes(api: FastifyInstance, { db, secret }: { db: DB; secret: string }) {
+  const limited = { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } };
+  const findUser = (id?: string) => db.prepare("SELECT * FROM users WHERE id = ?").get(id) as UserRow;
+  const readSettings = (id?: string): unknown => {
+    const row = db.prepare("SELECT data FROM settings WHERE user_id = ?").get(id) as { data: string } | undefined;
+    return row ? JSON.parse(row.data) : {};
+  };
+
+  api.get("/me", async (req) => ({ user: toUser(findUser(req.userId)) }));
+
+  // Cambio email, solo per chi ha un account: va confermato con la password.
+  api.put("/me/email", limited, async (req, reply) => {
+    const { email, password } = emailChange.parse(req.body);
+    const user = findUser(req.userId);
+    if (!user.password_hash) return reply.code(400).send({ error: "not_registered" });
+    if (!(await verifyPassword(password, user.password_hash))) return reply.code(400).send({ error: "wrong_password" });
+    if (db.prepare("SELECT 1 FROM users WHERE email = ? AND id <> ?").get(email, user.id)) {
+      return reply.code(409).send({ error: "email_taken" });
+    }
+    db.prepare("UPDATE users SET email = ? WHERE id = ?").run(email, user.id);
+    return { user: toUser({ ...user, email }) };
+  });
+
+  // Cambio password: chiude tutte le sessioni dell'utente (anche sugli altri dispositivi)
+  // e ne apre una nuova per chi ha fatto la richiesta.
+  api.put("/me/password", limited, async (req, reply) => {
+    const { currentPassword, newPassword, device } = passwordChange.parse(req.body);
+    const user = findUser(req.userId);
+    if (!user.password_hash) return reply.code(400).send({ error: "not_registered" });
+    if (!(await verifyPassword(currentPassword, user.password_hash))) {
+      return reply.code(400).send({ error: "wrong_password" });
+    }
+    db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(await hashPassword(newPassword), user.id);
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
+    return { user: toUser(user), ...issueTokens(db, secret, user.id, device ?? null) };
+  });
+
+  // Tutti i dati dell'utente in un solo oggetto, da scaricare.
+  api.get("/me/export", async (req) => {
+    const entries = db
+      .prepare("SELECT date, items, updated_at FROM entries WHERE user_id = ? ORDER BY date")
+      .all(req.userId) as { date: string; items: string; updated_at: string }[];
+    return {
+      exportedAt: new Date().toISOString(),
+      user: toUser(findUser(req.userId)),
+      settings: readSettings(req.userId),
+      entries: entries.map((e) => ({ date: e.date, items: JSON.parse(e.items), updatedAt: e.updated_at })),
+    };
   });
 
   // Cancella account e tutti i dati (giorni, sessioni, impostazioni) a cascata.
@@ -17,10 +70,7 @@ export async function meRoutes(api: FastifyInstance, { db }: { db: DB }) {
     return reply.code(204).send();
   });
 
-  api.get("/settings", async (req) => {
-    const row = db.prepare("SELECT data FROM settings WHERE user_id = ?").get(req.userId) as { data: string } | undefined;
-    return { settings: row ? JSON.parse(row.data) : {} };
-  });
+  api.get("/settings", async (req) => ({ settings: readSettings(req.userId) }));
 
   // Sostituisce le impostazioni intere con quelle inviate.
   api.put("/settings", async (req) => {

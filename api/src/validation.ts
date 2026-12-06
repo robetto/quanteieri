@@ -16,6 +16,19 @@ export const credentials = z.object({
   device: z.string().max(100).optional(),
 });
 
+const email = z.string().trim().toLowerCase().email().max(254);
+const newPassword = z.string().min(8, "almeno 8 caratteri").max(200);
+
+/** Cambio email: serve la password attuale. */
+export const emailChange = z.object({ email, password: z.string().max(200) });
+
+/** Cambio password: serve quella attuale. */
+export const passwordChange = z.object({
+  currentPassword: z.string().max(200),
+  newPassword,
+  device: z.string().max(100).optional(),
+});
+
 export const refreshBody = z.object({ refreshToken: z.string().min(1).max(200) });
 
 export const anonymousBody = z.object({ device: z.string().max(100).optional() }).optional();
