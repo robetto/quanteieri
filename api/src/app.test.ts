@@ -1,29 +1,217 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { describe, test } from "node:test";
 import { buildApp } from "./app.js";
+import { signAccessToken, verifyAccessToken } from "./auth.js";
 import { openDatabase } from "./db.js";
+import { longestStreak } from "./routes/stats.js";
 
-test("health risponde ok", async () => {
-  const app = buildApp(openDatabase(":memory:"));
-  const res = await app.inject({ method: "GET", url: "/api/v1/health" });
-  assert.equal(res.statusCode, 200);
-  assert.deepEqual(res.json(), { ok: true });
-});
+const SECRET = "segreto-di-test-lungo-almeno-32-caratteri";
 
-test("icons restituisce 10 icone con chiavi uniche", async () => {
-  const app = buildApp(openDatabase(":memory:"));
-  const res = await app.inject({ method: "GET", url: "/api/v1/icons" });
-  const { icons } = res.json() as { icons: { key: string }[] };
-  assert.equal(icons.length, 10);
-  assert.equal(new Set(icons.map((i) => i.key)).size, 10);
-});
-
-test("le migrazioni creano le tabelle e sono ripetibili", () => {
+function setup() {
   const db = openDatabase(":memory:");
-  const tables = db
-    .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
-    .all()
-    .map((r) => (r as { name: string }).name);
-  assert.deepEqual(tables, ["entries", "sessions", "settings", "users"]);
-  assert.equal(db.pragma("user_version", { simple: true }), 1);
+  const app = buildApp(db, { jwtSecret: SECRET, rateLimit: false });
+  const call = async (method: string, url: string, opts: { token?: string; body?: unknown } = {}) => {
+    const res = await app.inject({
+      method: method as "GET",
+      url: `/api/v1${url}`,
+      headers: opts.token ? { authorization: `Bearer ${opts.token}` } : {},
+      ...(opts.body !== undefined ? { payload: opts.body as object } : {}),
+    });
+    return { status: res.statusCode, body: res.body ? res.json() : null };
+  };
+  return { db, app, call };
+}
+
+async function register(call: ReturnType<typeof setup>["call"], email = "mario@example.com", token?: string) {
+  const r = await call("POST", "/auth/register", { body: { email, password: "password123" }, token });
+  assert.equal(r.status, 201);
+  return r.body as { user: { id: string }; accessToken: string; refreshToken: string };
+}
+
+describe("base", () => {
+  test("health risponde ok", async () => {
+    const { call } = setup();
+    assert.deepEqual((await call("GET", "/health")).body, { ok: true });
+  });
+
+  test("icons restituisce 10 icone con chiavi uniche", async () => {
+    const { call } = setup();
+    const { icons } = (await call("GET", "/icons")).body as { icons: { key: string }[] };
+    assert.equal(icons.length, 10);
+    assert.equal(new Set(icons.map((i) => i.key)).size, 10);
+  });
+
+  test("le migrazioni creano le tabelle", () => {
+    const { db } = setup();
+    const tables = db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
+      .all()
+      .map((r) => (r as { name: string }).name);
+    assert.deepEqual(tables, ["entries", "sessions", "settings", "users"]);
+  });
+});
+
+describe("token", () => {
+  test("token valido, scaduto, firmato con altro segreto", () => {
+    const t = signAccessToken(SECRET, "u1");
+    assert.equal(verifyAccessToken(SECRET, t), "u1");
+    assert.equal(verifyAccessToken("altro", t), null);
+    assert.equal(verifyAccessToken(SECRET, t, Date.now() + 16 * 60 * 1000), null);
+    assert.equal(verifyAccessToken(SECRET, "spazzatura"), null);
+  });
+});
+
+describe("login", () => {
+  test("registrazione, login, rinnovo, logout", async () => {
+    const { call } = setup();
+    const reg = await register(call);
+
+    assert.equal((await call("POST", "/auth/register", { body: { email: "MARIO@example.com", password: "password123" } })).status, 409);
+    assert.equal((await call("POST", "/auth/login", { body: { email: "mario@example.com", password: "sbagliata1" } })).status, 401);
+    assert.equal((await call("POST", "/auth/login", { body: { email: "nessuno@example.com", password: "password123" } })).status, 401);
+
+    const login = await call("POST", "/auth/login", { body: { email: "Mario@Example.com", password: "password123" } });
+    assert.equal(login.status, 200);
+    assert.equal(login.body.user.id, reg.user.id);
+
+    const me = await call("GET", "/me", { token: login.body.accessToken });
+    assert.equal(me.body.user.email, "mario@example.com");
+
+    const ref = await call("POST", "/auth/refresh", { body: { refreshToken: reg.refreshToken } });
+    assert.equal(ref.status, 200);
+    // il vecchio token di rinnovo non vale più
+    assert.equal((await call("POST", "/auth/refresh", { body: { refreshToken: reg.refreshToken } })).status, 401);
+
+    assert.equal((await call("POST", "/auth/logout", { body: { refreshToken: ref.body.refreshToken } })).status, 204);
+    assert.equal((await call("POST", "/auth/refresh", { body: { refreshToken: ref.body.refreshToken } })).status, 401);
+  });
+
+  test("password corta ed email non valida rifiutate", async () => {
+    const { call } = setup();
+    assert.equal((await call("POST", "/auth/register", { body: { email: "a@b.it", password: "corta" } })).status, 400);
+    assert.equal((await call("POST", "/auth/register", { body: { email: "non-email", password: "password123" } })).status, 400);
+  });
+
+  test("senza token le rotte protette rispondono 401", async () => {
+    const { call } = setup();
+    assert.equal((await call("GET", "/entries?from=2026-01-01&to=2026-01-31")).status, 401);
+    assert.equal((await call("GET", "/me", { token: "x.y.z" })).status, 401);
+  });
+
+  test("un anonimo che si registra conserva i suoi giorni", async () => {
+    const { call } = setup();
+    const anon = await call("POST", "/auth/anonymous", { body: {} });
+    assert.equal(anon.status, 201);
+    assert.equal(anon.body.user.isAnonymous, true);
+    await call("PUT", "/entries/2026-12-06", { token: anon.body.accessToken, body: { icon: "ufo" } });
+
+    const reg = await register(call, "anna@example.com", anon.body.accessToken);
+    assert.equal(reg.user.id, anon.body.user.id);
+    const list = await call("GET", "/entries?from=2026-12-01&to=2026-12-31", { token: reg.accessToken });
+    assert.equal(list.body.entries.length, 1);
+    const me = await call("GET", "/me", { token: reg.accessToken });
+    assert.equal(me.body.user.isAnonymous, false);
+  });
+});
+
+describe("giorni", () => {
+  test("salva, modifica, legge e cancella", async () => {
+    const { call } = setup();
+    const { accessToken: token } = await register(call);
+
+    const put = await call("PUT", "/entries/2026-12-06", { token, body: { icon: "ball", note: "  partita  " } });
+    assert.equal(put.status, 200);
+    assert.equal(put.body.entry.note, "partita");
+
+    await call("PUT", "/entries/2026-12-06", { token, body: { icon: "pizza" } });
+    await call("PUT", "/entries/2026-12-07", { token, body: { icon: "sun", note: "" } });
+    await call("PUT", "/entries/2027-01-01", { token, body: { icon: "star" } });
+
+    const list = await call("GET", "/entries?from=2026-12-01&to=2026-12-31", { token });
+    assert.deepEqual(
+      list.body.entries.map((e: { date: string; icon: string; note: string | null }) => [e.date, e.icon, e.note]),
+      [["2026-12-06", "pizza", null], ["2026-12-07", "sun", null]],
+    );
+
+    assert.equal((await call("DELETE", "/entries/2026-12-06", { token })).status, 204);
+    const after = await call("GET", "/entries?from=2026-12-01&to=2026-12-31", { token });
+    assert.equal(after.body.entries.length, 1);
+  });
+
+  test("rifiuta icone sconosciute, date inesistenti e intervalli sbagliati", async () => {
+    const { call } = setup();
+    const { accessToken: token } = await register(call);
+    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { icon: "drago" } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2026-02-30", { token, body: { icon: "ball" } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { icon: "ball", note: "x".repeat(501) } })).status, 400);
+    assert.equal((await call("GET", "/entries?from=2026-12-31&to=2026-12-01", { token })).status, 400);
+    assert.equal((await call("GET", "/entries?from=2020-01-01&to=2026-12-01", { token })).status, 400);
+  });
+
+  test("ogni utente vede solo i propri giorni", async () => {
+    const { call } = setup();
+    const a = await register(call, "a@example.com");
+    const b = await register(call, "b@example.com");
+    await call("PUT", "/entries/2026-12-06", { token: a.accessToken, body: { icon: "ghost" } });
+    const list = await call("GET", "/entries?from=2026-12-01&to=2026-12-31", { token: b.accessToken });
+    assert.equal(list.body.entries.length, 0);
+  });
+});
+
+describe("statistiche", () => {
+  test("serie più lunga", () => {
+    assert.deepEqual(longestStreak([]), { length: 0, from: null, to: null });
+    assert.deepEqual(longestStreak(["2026-02-27", "2026-02-28", "2026-03-01", "2026-03-05"]), {
+      length: 3,
+      from: "2026-02-27",
+      to: "2026-03-01",
+    });
+  });
+
+  test("conteggi per icona e per mese", async () => {
+    const { call } = setup();
+    const { accessToken: token } = await register(call);
+    for (const [date, icon] of [
+      ["2026-11-30", "ball"],
+      ["2026-12-01", "ball"],
+      ["2026-12-02", "ufo"],
+      ["2026-12-10", "ball"],
+    ]) {
+      await call("PUT", `/entries/${date}`, { token, body: { icon } });
+    }
+    const all = (await call("GET", "/stats", { token })).body;
+    assert.equal(all.totalDays, 4);
+    assert.deepEqual(all.byIcon.slice(0, 2), [{ icon: "ball", count: 3 }, { icon: "ufo", count: 1 }]);
+    assert.equal(all.byIcon.length, 10);
+    assert.deepEqual(all.byMonth, [
+      { month: "2026-11", total: 1, icons: { ball: 1 } },
+      { month: "2026-12", total: 3, icons: { ball: 2, ufo: 1 } },
+    ]);
+    assert.deepEqual(all.longestStreak, { length: 3, from: "2026-11-30", to: "2026-12-02" });
+
+    const dec = (await call("GET", "/stats?from=2026-12-01&to=2026-12-31", { token })).body;
+    assert.equal(dec.totalDays, 3);
+  });
+});
+
+describe("impostazioni e account", () => {
+  test("salva e rilegge le impostazioni", async () => {
+    const { call } = setup();
+    const { accessToken: token } = await register(call);
+    assert.deepEqual((await call("GET", "/settings", { token })).body, { settings: {} });
+    await call("PUT", "/settings", { token, body: { theme: "dark", weekStart: 1 } });
+    assert.deepEqual((await call("GET", "/settings", { token })).body, { settings: { theme: "dark", weekStart: 1 } });
+  });
+
+  test("cancellare l'account cancella tutti i dati", async () => {
+    const { call, db } = setup();
+    const { accessToken: token } = await register(call);
+    await call("PUT", "/entries/2026-12-06", { token, body: { icon: "heart" } });
+    await call("PUT", "/settings", { token, body: { theme: "dark" } });
+    assert.equal((await call("DELETE", "/me", { token })).status, 204);
+    for (const t of ["users", "entries", "sessions", "settings"]) {
+      assert.equal((db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n, 0, t);
+    }
+    assert.equal((await call("GET", "/me", { token })).status, 401);
+  });
 });

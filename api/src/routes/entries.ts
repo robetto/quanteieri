@@ -1,0 +1,42 @@
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import type { DB } from "../db.js";
+import { dateParam, entryBody, range } from "../validation.js";
+
+type EntryRow = { date: string; icon: string; note: string | null; updated_at: string };
+
+const toEntry = (r: EntryRow) => ({ date: r.date, icon: r.icon, note: r.note, updatedAt: r.updated_at });
+
+/** Rotte protette: l'utente arriva da requireAuth. */
+export async function entryRoutes(api: FastifyInstance, { db }: { db: DB }) {
+  api.get("/entries", async (req) => {
+    const { from, to } = range.parse(req.query);
+    const rows = db
+      .prepare("SELECT date, icon, note, updated_at FROM entries WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date")
+      .all(req.userId, from, to) as EntryRow[];
+    return { entries: rows.map(toEntry) };
+  });
+
+  // Crea o sostituisce la voce di un giorno.
+  api.put("/entries/:date", async (req) => {
+    const { date } = dateParam.parse(req.params);
+    const { icon, note } = entryBody.parse(req.body);
+    db.prepare(
+      `INSERT INTO entries (id, user_id, date, icon, note) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (user_id, date) DO UPDATE SET
+         icon = excluded.icon,
+         note = excluded.note,
+         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
+    ).run(randomUUID(), req.userId, date, icon, note);
+    const row = db
+      .prepare("SELECT date, icon, note, updated_at FROM entries WHERE user_id = ? AND date = ?")
+      .get(req.userId, date) as EntryRow;
+    return { entry: toEntry(row) };
+  });
+
+  api.delete("/entries/:date", async (req, reply) => {
+    const { date } = dateParam.parse(req.params);
+    db.prepare("DELETE FROM entries WHERE user_id = ? AND date = ?").run(req.userId, date);
+    return reply.code(204).send();
+  });
+}
