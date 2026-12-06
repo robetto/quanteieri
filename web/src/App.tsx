@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes } from 'react-router'
+import { Link, NavLink, Route, Routes } from 'react-router'
 import { logout } from './lib/api'
 import { useSession } from './lib/useSession'
 import { useSettings } from './lib/useSettings'
@@ -16,7 +16,7 @@ export default function App() {
   return (
     <div className="layout">
       <nav>
-        <span className="brand">Quanteieri</span>
+        <Link className="brand" to="/">Quanteieri</Link>
         {user && (
           <>
             <NavLink to="/" end>Calendario</NavLink>
