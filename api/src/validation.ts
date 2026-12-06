@@ -20,7 +20,11 @@ export const refreshBody = z.object({ refreshToken: z.string().min(1).max(200) }
 
 export const anonymousBody = z.object({ device: z.string().max(100).optional() }).optional();
 
-export const entryBody = z.object({
+/** Quante righe (icona + nota) può avere al massimo un giorno. */
+export const MAX_ITEMS_PER_DAY = 10;
+
+/** Una riga del giorno: un'icona e, se si vuole, una nota. La stessa icona può comparire in più righe. */
+const entryItem = z.object({
   icon: z.enum(ICON_KEYS),
   note: z
     .string()
@@ -29,6 +33,8 @@ export const entryBody = z.object({
     .nullish()
     .transform((v) => (v ? v : null)),
 });
+
+export const entryBody = z.object({ items: z.array(entryItem).min(1).max(MAX_ITEMS_PER_DAY) });
 
 /** Intervallo obbligatorio, al massimo 400 giorni (il calendario chiede un mese alla volta). */
 export const range = z

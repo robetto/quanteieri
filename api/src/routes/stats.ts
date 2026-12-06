@@ -23,9 +23,12 @@ export async function statsRoutes(api: FastifyInstance, { db }: { db: DB }) {
     const { from = "0000-01-01", to = "9999-12-31" } = optionalRange.parse(req.query);
     const args = [req.userId, from, to];
     const where = "WHERE user_id = ? AND date BETWEEN ? AND ?";
+    // Una riga per ogni icona di ogni giorno: la stessa icona due volte in un giorno conta due.
+    const perIcon = `FROM entries, json_each(entries.items) AS i ${where}`;
+    const icon = "json_extract(i.value, '$.icon')";
 
     const counts = new Map(
-      (db.prepare(`SELECT icon, COUNT(*) AS n FROM entries ${where} GROUP BY icon`).all(...args) as {
+      (db.prepare(`SELECT ${icon} AS icon, COUNT(*) AS n ${perIcon} GROUP BY 1`).all(...args) as {
         icon: string;
         n: number;
       }[]).map((r) => [r.icon, r.n]),
@@ -36,7 +39,7 @@ export async function statsRoutes(api: FastifyInstance, { db }: { db: DB }) {
 
     const monthRows = db
       .prepare(
-        `SELECT substr(date, 1, 7) AS month, icon, COUNT(*) AS n FROM entries ${where} GROUP BY month, icon ORDER BY month`,
+        `SELECT substr(date, 1, 7) AS month, ${icon} AS icon, COUNT(*) AS n ${perIcon} GROUP BY 1, 2 ORDER BY month`,
       )
       .all(...args) as { month: string; icon: string; n: number }[];
     const months = new Map<string, Record<string, number>>();
@@ -45,15 +48,15 @@ export async function statsRoutes(api: FastifyInstance, { db }: { db: DB }) {
       m[r.icon] = r.n;
       months.set(r.month, m);
     }
-    const byMonth = [...months].map(([month, icons]) => ({
-      month,
-      total: Object.values(icons).reduce((a, b) => a + b, 0),
-      icons,
-    }));
-
     const dates = (db.prepare(`SELECT date FROM entries ${where} ORDER BY date`).all(...args) as { date: string }[]).map(
       (r) => r.date,
     );
+    // `total` conta i giorni del mese, non le icone: un giorno può averne più di una.
+    const byMonth = [...months].map(([month, icons]) => ({
+      month,
+      total: dates.filter((d) => d.startsWith(month)).length,
+      icons,
+    }));
 
     return {
       totalDays: dates.length,

@@ -1,22 +1,25 @@
 # Roadmap
 
-Stato aggiornato al 6 dicembre 2026. Quando uno step è finito ed è in `main`, spunta la casella.
+Stato aggiornato al 6 dicembre 2026. Quando uno step è finito, spunta la casella.
 
-> Le fasi 5, 6 e 7 hanno gli stessi numeri usati nei segnaposto del codice ("In arrivo nella fase 5").
-> Le altre sono state ricostruite a partire dal codice esistente: il piano originale non era stato salvato nel repo.
+Ordine deciso: **prima il sito, completo e pubblicato; poi l'app Android.**
+Lo stile grafico è quello dell'esempio in `stile-interfaccia-web/` ("Click To Zoom Calendar").
 
 | Fase | Cosa | Stato |
 | --- | --- | --- |
 | 1 | Struttura dei tre progetti | Fatta |
 | 2 | API: utenti e accesso | Fatta |
 | 3 | API: voci del calendario | Fatta |
-| 4 | Accesso su sito e app | Fatta, da provare su browser e telefono |
-| 5 | Calendario | Da fare |
-| 6 | Statistiche | API fatta, schermate da fare |
-| 7 | Impostazioni | API fatta, schermate da fare |
+| 4 | Sito: accesso, registrazione, ospite | Fatta |
+| 5 | Sito: calendario | Fatta, da rivedere insieme |
+| 6 | Sito: statistiche | API fatta, pagina da fare |
+| 7 | Sito: impostazioni e temi | API fatta, pagina da fare |
 | 8 | Pubblicazione di API e sito sulla VPS | Da fare |
-| 9 | Build Android e prove | Da fare |
+| 9 | App Android | Solo l'accesso, il resto da fare |
 | 10 | Pubblicazione su Google Play | Da fare |
+| 11 | Icone personalizzate | Più avanti |
+
+Il codice delle fasi 2-5 è nelle PR #2, #3 e #4: vanno unite in `main` in quest'ordine.
 
 ## Fase 1: struttura dei tre progetti
 
@@ -30,61 +33,61 @@ Stato aggiornato al 6 dicembre 2026. Quando uno step è finito ed è in `main`, 
 
 ## Fase 2: API, utenti e accesso
 
-- [x] Utente anonimo creato al primo avvio: `POST /auth/anonymous`
+- [x] Utente anonimo (ospite): `POST /auth/anonymous`
 - [x] Registrazione con email e password, hash scrypt: `POST /auth/register`
-- [x] Un anonimo che si registra tiene i suoi giorni
+- [x] Un ospite che si registra tiene i suoi giorni
 - [x] Login con token di accesso (15 minuti) e token di rinnovo (90 giorni): `POST /auth/login`
 - [x] Rinnovo con rotazione del token e logout: `POST /auth/refresh`, `POST /auth/logout`
 - [x] Controllo del token su tutte le rotte protette
 - [x] Validazione con zod e limite di 10 richieste al minuto su login e registrazione
 - [x] Test
-- [x] Revisione e unione della PR #2 in `main`
 
 ## Fase 3: API, voci del calendario
 
 - [x] `GET /entries?from=&to=`: voci di un intervallo, massimo 400 giorni
-- [x] `PUT /entries/:date`: crea o sostituisce il giorno, icona obbligatoria e nota facoltativa
+- [x] `PUT /entries/:date`: crea o sostituisce il giorno, da 1 a 10 righe, ognuna con un'icona e una nota facoltativa
 - [x] `DELETE /entries/:date`
 - [x] Validazione di data, icona e nota
+- [x] Si scrivono solo oggi e i giorni passati, fino a 5 anni indietro
 - [x] Ogni utente vede e modifica solo le proprie voci
 - [x] Test
 
-## Fase 4: accesso su sito e app
+## Fase 4: sito, accesso e ospite
 
-- [x] Client API con token e rinnovo automatico (`web/src/lib/api.ts`, `app/lib/api.ts`)
-- [x] Avvio senza registrazione come utente anonimo
-- [x] Sito: pagine di login e registrazione, salvataggio della sessione
-- [x] App: schermate di login e registrazione, token in `expo-secure-store`
+- [x] Client API con token e rinnovo automatico (`web/src/lib/api.ts`)
+- [x] Schermata di benvenuto: "Accedi", "Crea un account", "Procedi come ospite"
+- [x] Pagine di login e registrazione, sessione salvata nel browser
 - [x] Logout
-- [ ] Prova a mano nel browser e sull'emulatore Android
 
-## Fase 5: calendario
+## Fase 5: sito, calendario
 
-- [ ] Guida di stile: colori, caratteri e componenti di base (lo stile attuale è provvisorio)
-- [ ] Vista mensile con l'icona scelta in ogni giorno
-- [ ] Passaggio al mese precedente e successivo, tasto "oggi"
-- [ ] Tocco su un giorno: scelta dell'icona e nota
-- [ ] Modifica e cancellazione di una voce
-- [ ] Stati di caricamento ed errore
-- [ ] Sito (`web/src/pages/Calendar.tsx`)
-- [ ] App (`app/app/index.tsx`)
+- [x] Stile dell'esempio: sfondo sfumato, pannelli di vetro, carattere Rubik (font e immagine serviti dal sito)
+- [x] Schermata principale con il mese attuale, icone e nota in ogni giorno
+- [x] Calendario sempre della stessa misura: ogni mese è disegnato su 6 settimane
+- [x] Bottoni "Precedente" e "Successivo": fino a 5 anni indietro e 2 anni avanti, più "Oggi"
+- [x] Click su un giorno: il calendario si ingrandisce sul giorno, come nell'esempio
+- [x] Nel giorno ingrandito: fino a 10 righe, ognuna con un'icona e una nota facoltativa; la stessa icona può ripetersi
+- [x] Modifica e cancellazione di una voce
+- [x] Giorni futuri non cliccabili; oggi e i giorni passati sì
+- [x] Stati di caricamento ed errore
+- [x] Provato in Chrome su schermo grande, portatile e telefono
+- [ ] Revisione insieme: aspetto, testi, dettagli da correggere
 
-## Fase 6: statistiche
+## Fase 6: sito, statistiche
 
 - [x] API: `GET /stats?from=&to=` con totale, conteggi per icona e per mese, serie più lunga
-- [ ] Sito (`web/src/pages/Stats.tsx`)
-- [ ] App (`app/app/statistiche.tsx`)
+- [ ] Pagina `web/src/pages/Stats.tsx` nello stile del calendario
 
-## Fase 7: impostazioni
+## Fase 7: sito, impostazioni e temi
 
 - [x] API: `GET` e `PUT /settings`, oggetto JSON libero
 - [x] API: `GET /me` e `DELETE /me` per profilo e cancellazione dell'account
-- [ ] Primo giorno della settimana, tema chiaro o scuro
+- [ ] Temi già pronti; quello predefinito ha i colori dell'esempio
+- [ ] Tema personalizzato: scelta dei colori
+- [ ] Tema salvato nelle impostazioni dell'utente e applicato a tutto il sito
 - [ ] Cambio email e password (manca anche nell'API)
 - [ ] Esportazione dei propri dati
-- [ ] Cancellazione dell'account dall'app e dal sito (richiesta da Google Play)
-- [ ] Sito (`web/src/pages/Settings.tsx`)
-- [ ] App (`app/app/impostazioni.tsx`)
+- [ ] Cancellazione dell'account (richiesta anche da Google Play)
 
 ## Fase 8: pubblicazione di API e sito sulla VPS
 
@@ -95,17 +98,24 @@ Va fatta prima della fase 10: l'app pubblicata deve parlare con un'API in HTTPS,
 - [ ] Caddy: HTTPS, file statici di `web/dist`, proxy di `/api` verso la porta 3000
 - [ ] File `.env` di produzione (con `JWT_SECRET`) e cartella del database fuori dal repo
 - [ ] Backup automatico del file SQLite
+- [ ] Pulizia periodica di ospiti abbandonati e sessioni scadute
 - [ ] Procedura di aggiornamento (pull, build, riavvio)
 - [ ] Pagina pubblica con l'informativa sulla privacy
 - [ ] Pagina pubblica per chiedere la cancellazione dell'account e dei dati
 
-## Fase 9: build Android e prove
+## Fase 9: app Android
 
+Si comincia solo a sito finito. Stesse funzioni e stesso stile del sito.
+
+- [x] Client API con token in `expo-secure-store`, schermate di accesso e registrazione (PR #3, mai provate su un telefono)
+- [ ] Schermata di benvenuto con "Procedi come ospite", come sul sito
+- [ ] Calendario con zoom sul giorno
+- [ ] Statistiche
+- [ ] Impostazioni e temi
 - [ ] Confermare il nome del pacchetto in `app/app.json` (ora `com.quanteieri.app`): dopo il primo caricamento su Google Play non si può più cambiare
 - [ ] Icona, icona adattiva, splash e nome definitivi
 - [ ] `EXPO_PUBLIC_API_URL` che punta al dominio di produzione
 - [ ] Account Expo e `eas.json` con i profili di build (APK per le prove, AAB per lo store)
-- [ ] Firma dell'app: chiave di caricamento gestita da EAS
 - [ ] Prova dell'APK su un telefono vero, con l'API di produzione
 
 ## Fase 10: pubblicazione su Google Play
@@ -121,3 +131,14 @@ Va fatta prima della fase 10: l'app pubblicata deve parlare con un'API in HTTPS,
 - [ ] Account di servizio Google per caricare le versioni successive con `eas submit`
 - [ ] Invio in revisione e rilascio in produzione
 - [ ] Procedura per gli aggiornamenti: aumento di `versionCode`, build, invio
+
+## Fase 11: icone personalizzate (più avanti)
+
+Oltre alle 10 icone già pronte, ognuno potrà caricare le proprie: una semplice immagine.
+
+- [ ] API: caricamento, elenco e cancellazione delle immagini dell'utente, con limiti di formato e dimensione
+- [ ] API: le voci accettano anche le icone personalizzate dell'utente
+- [ ] Sito: caricamento dell'immagine e scelta nel giorno insieme alle icone pronte
+- [ ] Statistiche che contano anche le icone personalizzate
+- [ ] App: stesse funzioni
+- [ ] Backup delle immagini sulla VPS

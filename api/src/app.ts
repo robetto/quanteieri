@@ -17,6 +17,8 @@ export type AppOptions = {
   /** Dietro Caddy: legge l'IP reale del client per il limite di richieste. */
   trustProxy?: boolean;
   rateLimit?: boolean;
+  /** Data e ora attuali: si cambia solo nei test. */
+  now?: () => Date;
 };
 
 export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
@@ -54,7 +56,7 @@ export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
       // Tutto quello che segue richiede un token di accesso.
       await api.register(async (priv) => {
         priv.addHook("preHandler", requireAuth(db, secret));
-        await priv.register(entryRoutes, { db });
+        await priv.register(entryRoutes, { db, now: opts.now ?? (() => new Date()) });
         await priv.register(statsRoutes, { db });
         await priv.register(meRoutes, { db });
       });
