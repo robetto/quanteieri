@@ -1,0 +1,24 @@
+/* Stile provvisorio: la guida di stile vera arriva nella fase 4. */
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+  --bg: #f7f6f3;
+  --fg: #1d1d1f;
+  --muted: #6e6e73;
+  --card: #ffffff;
+  --accent: #5b5bd6;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141416; --fg: #f2f2f4; --muted: #9a9aa2; --card: #1f1f23; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); }
+.layout { max-width: 960px; margin: 0 auto; padding: 24px; }
+nav { display: flex; gap: 16px; align-items: center; margin-bottom: 32px; }
+nav a { color: var(--muted); text-decoration: none; }
+nav a.active { color: var(--fg); font-weight: 600; }
+.brand { font-weight: 700; margin-right: auto; }
+.muted { color: var(--muted); }
+.icon-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.icon-grid li { background: var(--card); border-radius: 16px; padding: 16px; display: grid; justify-items: center; gap: 8px; color: var(--accent); }
+.icon-grid span { color: var(--fg); font-size: 14px; }
