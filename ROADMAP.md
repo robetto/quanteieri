@@ -11,16 +11,18 @@ Lo stile grafico riprende un esempio fornito all'inizio del progetto ("Click To 
 | 2 | API: utenti e accesso | Fatta |
 | 3 | API: voci del calendario | Fatta |
 | 4 | Sito: accesso, registrazione, ospite | Fatta |
-| 5 | Sito: calendario | Fatta, da rivedere insieme |
-| 6 | Sito: statistiche | Fatta, da rivedere insieme |
-| 7 | Sito: impostazioni e temi | Fatta, da rivedere insieme |
-| 8 | Sito: premi | Fatta, da rivedere insieme |
+| 5 | Sito: calendario | Fatta e rivista |
+| 6 | Sito: statistiche | Fatta, revisione rimandata |
+| 7 | Sito: impostazioni e temi | Fatta, revisione rimandata |
+| 8 | Sito: premi | Fatta, revisione rimandata |
 | 9 | Pubblicazione di API e sito sulla VPS | Fatta |
-| 10 | App Android | Solo l'accesso, il resto da fare |
+| 10 | App Android | In corso |
 | 11 | Pubblicazione su Google Play | Da fare |
 | 12 | Icone personalizzate | Più avanti |
 
 Il codice delle fasi 2-9 è tutto nel ramo `main` (PR da #2 a #8, unite il 6 dicembre 2026).
+
+Il 7 dicembre 2026 il sito è stato considerato finito: il calendario è stato rivisto, le revisioni di statistiche, impostazioni e premi sono rimandate a più avanti.
 
 ## Fase 1: struttura dei tre progetti
 
@@ -72,7 +74,7 @@ Il codice delle fasi 2-9 è tutto nel ramo `main` (PR da #2 a #8, unite il 6 dic
 - [x] Giorni futuri non cliccabili; oggi e i giorni passati sì
 - [x] Stati di caricamento ed errore
 - [x] Provato in Chrome su schermo grande, portatile e telefono
-- [ ] Revisione insieme: aspetto, testi, dettagli da correggere
+- [x] Revisione insieme: giorno ingrandito con le icone in alto, massimo 8 righe, icone tutte della stessa misura, telefono con caselle alte e frecce, giorni futuri più sbiaditi
 
 ## Fase 6: sito, statistiche
 
@@ -82,7 +84,7 @@ Il codice delle fasi 2-9 è tutto nel ramo `main` (PR da #2 a #8, unite il 6 dic
 - [x] Riquadri: giorni segnati, icone messe, serie più lunga, icona più usata
 - [x] Grafico delle volte per icona e grafico dei giorni segnati per mese
 - [x] Provato in Chrome su schermo grande e telefono
-- [ ] Revisione insieme: quali numeri e grafici servono davvero
+- [ ] Revisione insieme, più avanti: quali numeri e grafici servono davvero
 
 ## Fase 7: sito, impostazioni e temi
 
@@ -96,7 +98,7 @@ Il codice delle fasi 2-9 è tutto nel ramo `main` (PR da #2 a #8, unite il 6 dic
 - [x] Esportazione dei propri dati in un file JSON
 - [x] Cancellazione dell'account o dei dati dell'ospite (richiesta anche da Google Play)
 - [x] Provato in Chrome su schermo grande e telefono
-- [ ] Revisione insieme: colori dei temi, testi, dettagli da correggere
+- [ ] Revisione insieme, più avanti: colori dei temi, testi, dettagli da correggere
 
 ## Fase 8: sito, premi
 
@@ -110,7 +112,7 @@ Traguardi che si ottengono usando il calendario, come i trofei di Reddit. Un pre
 - [x] Pagina "Premi" con quelli ottenuti e l'avanzamento degli altri
 - [x] Annuncio in basso quando si ottiene un premio
 - [x] Provato in Chrome su schermo grande e telefono
-- [ ] Revisione insieme: quali premi, nomi e soglie
+- [ ] Revisione insieme, più avanti: quali premi, nomi e soglie
 
 ## Fase 9: pubblicazione di API e sito sulla VPS
 
@@ -133,7 +135,7 @@ I file sono nella cartella [`deploy/`](deploy). Il sito è in linea dal 7 dicemb
 
 ## Fase 10: app Android
 
-Si comincia solo a sito finito. Stesse funzioni e stesso stile del sito.
+Stesse funzioni e stesso stile del sito.
 
 - [x] Client API con token in `expo-secure-store`, schermate di accesso e registrazione (PR #3, mai provate su un telefono)
 - [ ] Schermata di benvenuto con "Procedi come ospite", come sul sito
