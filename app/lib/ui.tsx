@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
 } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { PressableScale } from './motion';
 import { useTheme } from './theme';
@@ -19,7 +19,7 @@ export const FONT = { regular: 'Rubik_400Regular', medium: 'Rubik_500Medium', bo
 
 type TxtProps = TextProps & {
   /** `title`: titolo della schermata; `heading`: titolo di un pannello; `soft`: testo secondario; `small`: note. */
-  variant?: 'body' | 'title' | 'heading' | 'soft' | 'small' | 'error';
+  variant?: 'body' | 'title' | 'heading' | 'soft' | 'small' | 'error' | 'done';
   center?: boolean;
 };
 
@@ -120,13 +120,15 @@ export function RoundButton({ label, onPress, disabled, children, size = 40 }: {
 
 /**
  * Pannello di vetro. Compare salendo dal basso; con più pannelli nella stessa schermata
- * `order` (0, 1, 2...) li fa arrivare uno dopo l'altro.
+ * `order` (0, 1, 2...) li fa arrivare uno dopo l'altro. Se un pannello cambia altezza
+ * (un modulo che si apre), lui e quelli sotto si spostano con una molla invece di saltare.
  */
 export function Panel({ children, style, order = 0 }: { children: ReactNode; style?: StyleProp<ViewStyle>; order?: number }) {
   const theme = useTheme();
   return (
     <Animated.View
       entering={FadeInDown.delay(60 + order * 70).springify().damping(18).stiffness(180)}
+      layout={LinearTransition.springify().damping(20).stiffness(180)}
       style={[styles.panel, { backgroundColor: theme.glass(0.15), borderColor: theme.glass(0.15) }, style]}
     >
       {children}
@@ -138,7 +140,7 @@ type ButtonProps = {
   label: string;
   onPress: () => void;
   /** `primary`: pieno, l'azione principale; `ghost`: senza bordo, l'azione meno importante. */
-  variant?: 'default' | 'primary' | 'ghost';
+  variant?: 'default' | 'primary' | 'ghost' | 'danger';
   disabled?: boolean;
   /** Più basso e con il testo più piccolo: i bottoni in fila, come la scelta del periodo. */
   small?: boolean;
@@ -153,7 +155,10 @@ export function Button({ label, onPress, variant = 'default', disabled, small, s
       ? { backgroundColor: theme.ink, borderColor: theme.ink }
       : variant === 'ghost'
         ? { backgroundColor: 'transparent', borderColor: 'transparent' }
-        : { backgroundColor: theme.glass(0.15), borderColor: theme.glass(0.25) };
+        : variant === 'danger'
+          ? { backgroundColor: theme.shade(0.35), borderColor: theme.glass(0.25) }
+          : { backgroundColor: theme.glass(0.15), borderColor: theme.glass(0.25) };
+  const color = variant === 'primary' ? theme.contrast : variant === 'danger' ? theme.danger : theme.ink;
   return (
     <PressableScale
       style={[styles.button, small && styles.buttonSmall, look, disabled && styles.disabled]}
@@ -162,7 +167,7 @@ export function Button({ label, onPress, variant = 'default', disabled, small, s
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled, selected }}
     >
-      <Text style={[styles.text, styles.buttonText, small && styles.small, { color: variant === 'primary' ? theme.contrast : theme.ink }]}>
+      <Text style={[styles.text, styles.buttonText, small && styles.small, { color }]}>
         {label}
       </Text>
     </PressableScale>
@@ -202,6 +207,7 @@ const styles = StyleSheet.create({
   soft: {},
   small: { fontSize: 14 },
   error: { fontFamily: FONT.medium },
+  done: { fontFamily: FONT.medium },
   panel: { padding: 24, gap: 14, borderRadius: 20, borderWidth: 1 },
   button: { paddingVertical: 12, paddingHorizontal: 18, borderRadius: 100, borderWidth: 1, alignItems: 'center' },
   buttonSmall: { paddingVertical: 8, paddingHorizontal: 16 },

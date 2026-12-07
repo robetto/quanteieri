@@ -159,6 +159,24 @@ export async function register(email: string, password: string): Promise<void> {
   setSession(await read<Session>(res));
 }
 
+/** Cambia l'email dell'account; serve la password attuale. */
+export async function changeEmail(email: string, password: string): Promise<void> {
+  const { user } = await api<{ user: User }>('/me/email', { method: 'PUT', body: { email, password } });
+  if (session) setSession({ ...session, user: { ...session.user, email: user.email } });
+}
+
+/** Cambia la password. Il server chiude tutte le sessioni e ne apre una nuova per questo telefono. */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  const tokens = await api<Tokens>('/me/password', { method: 'PUT', body: { currentPassword, newPassword, device: DEVICE } });
+  if (session) setSession({ ...session, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
+}
+
+/** Cancella l'utente e tutti i suoi dati, poi esce: l'app torna al benvenuto. */
+export async function deleteAccount(): Promise<void> {
+  await api('/me', { method: 'DELETE' });
+  setSession(null);
+}
+
 /** Chiude la sessione sul server: l'app torna al benvenuto. */
 export async function logout(): Promise<void> {
   const current = session;
