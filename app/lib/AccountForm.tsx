@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { ApiError, login, register } from './api';
+import { Button, Field, Panel, Screen, Txt } from './ui';
 import { useSession } from './useSession';
 
 function message(err: unknown): string {
@@ -17,10 +18,10 @@ function message(err: unknown): string {
   return 'Qualcosa è andato storto. Riprova.';
 }
 
-/** Modulo di accesso (`login`) o di registrazione (`register`). */
+/** Schermata di accesso (`login`) o di registrazione (`register`). */
 export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
   const isLogin = mode === 'login';
-  const user = useSession();
+  const guest = useSession()?.isAnonymous ?? false;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -32,26 +33,27 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
     setError(null);
     try {
       await (isLogin ? login(email, password) : register(email, password));
-      router.back();
+      // Si riparte dal calendario: il benvenuto, se c'era, non è più raggiungibile.
+      router.replace('/');
     } catch (err) {
       setError(message(err));
       setBusy(false);
     }
   }
 
+  // Chi è entrato come ospite deve sapere che fine fanno i giorni già segnati.
+  const note = isLogin
+    ? guest && 'I giorni segnati su questo telefono come ospite non vengono trasferiti nel tuo account.'
+    : guest
+      ? 'I giorni che hai già segnato restano nel tuo nuovo account.'
+      : 'Con un account ritrovi il tuo calendario su ogni dispositivo.';
+
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior="padding">
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-        <Text style={styles.muted}>
-          {isLogin
-            ? 'I giorni segnati su questo telefono senza account non vengono trasferiti nel tuo account.'
-            : user?.isAnonymous
-              ? 'I giorni che hai già segnato restano nel tuo nuovo account.'
-              : 'Con un account ritrovi il tuo calendario su ogni dispositivo.'}
-        </Text>
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          style={styles.input}
+    <Screen title={isLogin ? 'Accedi' : 'Crea un account'} back scroll edges={['top', 'bottom', 'left', 'right']}>
+      <Panel>
+        {note && <Txt variant="soft">{note}</Txt>}
+        <Field
+          label="Email"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -60,9 +62,8 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
           keyboardType="email-address"
           textContentType="emailAddress"
         />
-        <Text style={styles.label}>Password</Text>
-        <TextInput
-          style={styles.input}
+        <Field
+          label="Password"
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -71,45 +72,18 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
           textContentType={isLogin ? 'password' : 'newPassword'}
           onSubmitEditing={submit}
         />
-        {error && <Text style={styles.error}>{error}</Text>}
-        <Pressable
-          style={[styles.button, busy && styles.disabled]}
-          onPress={submit}
-          disabled={busy}
-          accessibilityRole="button"
-        >
-          <Text style={styles.buttonText}>{isLogin ? 'Accedi' : 'Registrati'}</Text>
+        {error && <Txt variant="error" accessibilityRole="alert">{error}</Txt>}
+        <Button label={isLogin ? 'Accedi' : 'Registrati'} variant="primary" onPress={submit} disabled={busy} />
+        <Pressable onPress={() => router.replace(isLogin ? '/registrati' : '/accedi')} accessibilityRole="link" hitSlop={8}>
+          <Txt variant="small" center style={styles.link}>
+            {isLogin ? 'Non hai un account? Registrati' : 'Hai già un account? Accedi'}
+          </Txt>
         </Pressable>
-        <Pressable
-          onPress={() => router.replace(isLogin ? '/registrati' : '/accedi')}
-          accessibilityRole="link"
-          hitSlop={8}
-        >
-          <Text style={styles.link}>{isLogin ? 'Non hai un account? Registrati' : 'Hai già un account? Accedi'}</Text>
-        </Pressable>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </Panel>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  page: { padding: 20, gap: 10 },
-  muted: { color: '#6e6e73', marginBottom: 8 },
-  label: { fontSize: 14, marginTop: 6 },
-  input: {
-    fontSize: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#c7c7cc',
-    backgroundColor: '#fff',
-    color: '#1d1d1f',
-  },
-  error: { color: '#c0392b' },
-  button: { marginTop: 10, padding: 14, borderRadius: 10, alignItems: 'center', backgroundColor: '#5b5bd6' },
-  disabled: { opacity: 0.6 },
-  buttonText: { color: '#fff', fontWeight: '600', fontSize: 16 },
-  link: { color: '#5b5bd6', textAlign: 'center', marginTop: 12 },
+  link: { textDecorationLine: 'underline', marginTop: 4 },
 });
