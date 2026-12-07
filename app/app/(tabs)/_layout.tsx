@@ -10,6 +10,8 @@ export default function Layout() {
       screenOptions={{
         // Ogni schermata disegna il suo sfondo e il suo titolo.
         headerShown: false,
+        // Passando da una scheda all'altra il contenuto scivola di lato.
+        animation: 'shift',
         sceneStyle: { backgroundColor: theme.base },
         tabBarActiveTintColor: theme.ink,
         tabBarInactiveTintColor: theme.glass(0.55),
