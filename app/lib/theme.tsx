@@ -1,7 +1,7 @@
 // Temi dell'app: gli stessi del sito (web/src/lib/theme.ts). Un tema è un insieme di sei colori.
 // Il tema scelto sta nelle impostazioni dell'utente sul server (`theme` e `customTheme`),
 // quindi chi lo cambia sul sito lo ritrova qui.
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from './api';
 import { useSession } from './useSession';
 
@@ -22,7 +22,16 @@ export type Colors = {
 /** `photo` è un'immagine dell'app (il risultato di `require`). */
 export type Preset = { key: string; label: string; colors: Colors; photo?: number };
 
-const COLOR_KEYS: (keyof Colors)[] = ['bg1', 'bg2', 'ink', 'glass', 'contrast', 'indicator'];
+/** I sei colori nell'ordine in cui si scelgono, con il nome che si legge nelle impostazioni. */
+export const COLOR_LABELS: { key: keyof Colors; label: string }[] = [
+  { key: 'bg1', label: 'Sfondo, primo colore' },
+  { key: 'bg2', label: 'Sfondo, secondo colore' },
+  { key: 'ink', label: 'Testo e icone' },
+  { key: 'glass', label: 'Pannelli' },
+  { key: 'contrast', label: 'Fondo dei campi e scritte dei bottoni pieni' },
+  { key: 'indicator', label: 'Segno del giorno di oggi' },
+];
+const COLOR_KEYS = COLOR_LABELS.map((c) => c.key);
 
 /** Il primo è il tema predefinito: i colori e la foto dell'esempio grafico. */
 export const PRESETS: Preset[] = [
@@ -143,20 +152,50 @@ function build(choice: ThemeChoice): Theme {
   };
 }
 
+/** I colori in uso con questa scelta. */
+export function colorsOf(choice: ThemeChoice): Colors {
+  if (choice.theme === CUSTOM_THEME && choice.custom) return choice.custom;
+  return (PRESETS.find((p) => p.key === choice.theme) ?? PRESETS[0]!).colors;
+}
+
+type SettingsData = Record<string, unknown>;
+
+/** Le impostazioni del tema, per la schermata che le cambia. */
+export type ThemeSettings = {
+  choice: ThemeChoice;
+  /** Falso finché le impostazioni non sono arrivate dal server: fino ad allora non si può salvare. */
+  ready: boolean;
+  /** Vero se l'ultimo salvataggio non è riuscito. */
+  failed: boolean;
+  /** Cambia alcune voci (`theme`, `customTheme`): l'effetto è immediato, il salvataggio parte poco dopo. */
+  save: (patch: SettingsData) => void;
+};
+
+/** Attesa prima di salvare: scegliendo i colori arrivano più modifiche di fila. */
+const SAVE_DELAY = 500;
+
 const DEFAULT_CHOICE: ThemeChoice = { theme: DEFAULT_THEME, custom: null };
 const ThemeContext = createContext<Theme>(build(DEFAULT_CHOICE));
+const SettingsContext = createContext<ThemeSettings>({ choice: DEFAULT_CHOICE, ready: false, failed: false, save: () => {} });
 
-/** Tiene il tema dell'utente attuale: lo legge dalle sue impostazioni quando cambia utente. */
+/** Tiene le impostazioni dell'utente attuale: le legge quando cambia utente e salva le modifiche. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const userId = useSession()?.id ?? null;
-  const [loaded, setLoaded] = useState<{ userId: string; choice: ThemeChoice } | null>(null);
+  const [loaded, setLoaded] = useState<{ userId: string; data: SettingsData } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const latest = useRef<SettingsData | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
+    latest.current = null;
     if (!userId) return;
     let current = true;
-    api<{ settings: unknown }>('/settings').then(
+    api<{ settings: SettingsData }>('/settings').then(
       ({ settings }) => {
-        if (current) setLoaded({ userId, choice: parseTheme(settings) });
+        if (!current) return;
+        latest.current = settings;
+        setLoaded({ userId, data: settings });
+        setFailed(false);
       },
       () => {
         // Senza risposta resta il tema predefinito.
@@ -164,15 +203,43 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     );
     return () => {
       current = false;
+      clearTimeout(timer.current);
     };
   }, [userId]);
 
+  const save = useCallback(
+    (patch: SettingsData) => {
+      if (!userId || !latest.current) return;
+      const data = { ...latest.current, ...patch };
+      latest.current = data;
+      setLoaded({ userId, data });
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        api('/settings', { method: 'PUT', body: data }).then(
+          () => setFailed(false),
+          () => setFailed(true),
+        );
+      }, SAVE_DELAY);
+    },
+    [userId],
+  );
+
   // Senza utente (benvenuto, dopo il logout) si torna al tema predefinito.
-  const choice = loaded && loaded.userId === userId ? loaded.choice : DEFAULT_CHOICE;
+  const data = loaded && loaded.userId === userId ? loaded.data : null;
+  const choice = useMemo(() => (data ? parseTheme(data) : DEFAULT_CHOICE), [data]);
   const theme = useMemo(() => build(choice), [choice]);
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+  const settings = useMemo(() => ({ choice, ready: data !== null, failed, save }), [choice, data, failed, save]);
+  return (
+    <ThemeContext.Provider value={theme}>
+      <SettingsContext.Provider value={settings}>{children}</SettingsContext.Provider>
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme(): Theme {
   return useContext(ThemeContext);
+}
+
+export function useThemeSettings(): ThemeSettings {
+  return useContext(SettingsContext);
 }
