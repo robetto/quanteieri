@@ -24,6 +24,7 @@ export default function Welcome() {
 
   return (
     <section className="welcome">
+      <span className="welcome-logo" aria-hidden="true" />
       <h1>Quanteieri</h1>
       <p className="muted">Per ogni giorno scegli una o più icone e, se vuoi, scrivi una nota accanto a ognuna.</p>
       <div className="welcome-actions">
