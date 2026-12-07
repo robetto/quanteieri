@@ -135,14 +135,19 @@ I file sono nella cartella [`deploy/`](deploy). Il sito è in linea dal 7 dicemb
 
 ## Fase 10: app Android
 
-Stesse funzioni e stesso stile del sito.
+Stesse funzioni e stesso stile del sito, con molte animazioni: tra le schermate, sui bottoni, a ogni azione.
+Si prova sul telefono con Expo Go, collegata all'API di produzione (`app/.env`, che non sta nel repo).
 
-- [x] Client API con token in `expo-secure-store`, schermate di accesso e registrazione (PR #3, mai provate su un telefono)
-- [ ] Schermata di benvenuto con "Procedi come ospite", come sul sito
-- [ ] Calendario con zoom sul giorno
-- [ ] Statistiche
-- [ ] Premi, con la segnalazione dell'apertura giornaliera
-- [ ] Impostazioni e temi
+- [x] Client API con token in `expo-secure-store`, schermate di accesso e registrazione
+- [x] Prima prova su un telefono con Expo Go (Expo SDK 58)
+- [x] Stile del sito: sfondo con la foto o la sfumatura, pannelli di vetro, carattere Rubik; il tema si legge dalle impostazioni dell'utente
+- [x] Schermata di benvenuto con "Procedi come ospite", come sul sito
+- [x] Animazioni e vibrazioni in tutta l'app (Reanimated, Gesture Handler, Haptics)
+- [x] Calendario con zoom sul giorno; il mese si cambia con le frecce o trascinando
+- [x] Statistiche
+- [x] Premi, con la segnalazione dell'apertura giornaliera e l'annuncio del premio
+- [ ] Impostazioni e temi: scelta del tema, cambio di email e password, esportazione, cancellazione dell'account
+- [ ] Giorno ingrandito con il vetro sfocato, come sul sito (ora è scuro e pieno)
 - [ ] Confermare il nome del pacchetto in `app/app.json` (ora `com.quanteieri.app`): dopo il primo caricamento su Google Play non si può più cambiare
 - [ ] Icona, icona adattiva, splash e nome definitivi
 - [ ] `EXPO_PUBLIC_API_URL` che punta al dominio di produzione

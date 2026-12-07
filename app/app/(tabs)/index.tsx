@@ -7,6 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../../lib/api';
+import { refreshAwards } from '../../lib/awards';
 import DayEditor, { type Rect } from '../../lib/DayEditor';
 import {
   GRID_WEEKS, WEEKDAYS, addMonths, isEditable, monthGrid, monthLabel, monthLimits, monthOf, monthRange, today, type Cell,
@@ -142,6 +143,8 @@ export default function Calendar() {
 
   /** Aggiorna (o toglie, con null) la voce di un giorno dopo il salvataggio. */
   function update(date: string, entry: Entry | null) {
+    // Un giorno salvato può far scattare un premio.
+    if (entry) void refreshAwards();
     setLoaded((prev) => {
       if (!prev || prev.month !== monthOf(date)) return prev;
       const next = { ...prev.entries };

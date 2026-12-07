@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { CalendarBlank, ChartBar, GearSix } from 'phosphor-react-native';
+import { CalendarBlank, ChartBar, GearSix, Trophy } from 'phosphor-react-native';
 import { useTheme } from '../../lib/theme';
 import { FONT } from '../../lib/ui';
 
@@ -26,6 +26,10 @@ export default function Layout() {
       <Tabs.Screen
         name="statistiche"
         options={{ title: 'Statistiche', tabBarIcon: ({ color, size }) => <ChartBar color={color as string} size={size} /> }}
+      />
+      <Tabs.Screen
+        name="premi"
+        options={{ title: 'Premi', tabBarIcon: ({ color, size }) => <Trophy color={color as string} size={size} /> }}
       />
       <Tabs.Screen
         name="impostazioni"

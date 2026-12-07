@@ -1,9 +1,10 @@
 // Movimento e risposta tattile, in un posto solo: così tutta l'app si muove allo stesso modo.
 // Le animazioni di Reanimated rispettano da sole l'impostazione "riduci animazioni" del telefono.
 import * as Haptics from 'expo-haptics';
-import type { ReactNode } from 'react';
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useEffect, type ReactNode } from 'react';
+import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
+import { useTheme } from './theme';
 
 /** Molla pronta, senza rimbalzi lunghi: pressioni, comparse, spostamenti. */
 export const SPRING = { mass: 1, damping: 18, stiffness: 220 } as const;
@@ -63,3 +64,26 @@ export function PressableScale({ children, style, outerStyle, scaleTo = 0.94, fe
     </Pressable>
   );
 }
+
+/**
+ * Una barra (o, con `vertical`, una colonna) che cresce da zero fino a `ratio` (da 0 a 1)
+ * dello spazio che ha. Con più barre `order` le fa partire una dopo l'altra.
+ */
+export function Grow({ ratio, order = 0, vertical }: { ratio: number; order?: number; vertical?: boolean }) {
+  const theme = useTheme();
+  const size = useSharedValue(0);
+  useEffect(() => {
+    size.value = withDelay(120 + order * 35, withSpring(ratio, SPRING_SOFT));
+  }, [ratio, order, size]);
+  const style = useAnimatedStyle(() => {
+    const percent = `${Math.max(0, size.value) * 100}%` as const;
+    return vertical ? { height: percent } : { width: percent };
+  });
+  return <Animated.View style={[vertical ? grow.col : grow.bar, { backgroundColor: theme.ink }, style]} />;
+}
+
+const grow = StyleSheet.create({
+  // L'estremo che dice il valore è arrotondato, quello sulla base no.
+  bar: { height: '100%', minWidth: 4, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
+  col: { width: '100%', maxWidth: 30, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+});

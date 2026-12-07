@@ -1,11 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { api } from '../../lib/api';
 import { addMonths, dayLabel, monthLabel, monthOf, shiftDays, today } from '../../lib/dates';
 import { ICON_BY_KEY } from '../../lib/icons';
-import { PressableScale, SPRING_SOFT } from '../../lib/motion';
+import { Grow, PressableScale } from '../../lib/motion';
 import { useTheme } from '../../lib/theme';
 import { Button, FONT, Panel, Screen, Txt } from '../../lib/ui';
 
@@ -72,20 +72,6 @@ function Tile({ label, value, count, detail, order }: {
       {detail && <Txt variant="small">{detail}</Txt>}
     </Animated.View>
   );
-}
-
-/** Una barra (o una colonna) che cresce da zero fino alla sua misura. */
-function Grow({ ratio, order, vertical }: { ratio: number; order: number; vertical?: boolean }) {
-  const theme = useTheme();
-  const size = useSharedValue(0);
-  useEffect(() => {
-    size.value = withDelay(120 + order * 35, withSpring(ratio, SPRING_SOFT));
-  }, [ratio, order, size]);
-  const style = useAnimatedStyle(() => {
-    const percent = `${Math.max(0, size.value) * 100}%` as const;
-    return vertical ? { height: percent } : { width: percent };
-  });
-  return <Animated.View style={[vertical ? styles.col : styles.bar, { backgroundColor: theme.ink }, style]} />;
 }
 
 /** Barre orizzontali: quante volte è stata usata ogni icona, dalla più usata. */
@@ -298,12 +284,10 @@ const styles = StyleSheet.create({
   iconName: { width: 98 },
   iconCount: { width: 58, textAlign: 'right', fontVariant: ['tabular-nums'] },
   track: { flex: 1, height: 12, borderRadius: 4, overflow: 'hidden' },
-  bar: { height: '100%', minWidth: 4, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
   monthChart: { flexDirection: 'row', alignItems: 'stretch', gap: 2, height: 160, marginTop: 10, borderBottomWidth: 1 },
   monthSlot: { flex: 1, minWidth: 0 },
   monthCol: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   monthValue: { fontSize: 11, lineHeight: 14, marginBottom: 3, fontVariant: ['tabular-nums'] },
-  col: { width: '100%', maxWidth: 30, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   monthNames: { flexDirection: 'row', gap: 2, marginTop: 5 },
   monthName: { fontSize: 10, lineHeight: 13, textAlign: 'center' },
 });

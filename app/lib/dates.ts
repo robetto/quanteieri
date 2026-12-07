@@ -97,6 +97,12 @@ export function monthLabel(month: string): string {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${month.slice(0, 4)}`;
 }
 
+/** "6 dicembre 2026", da un giorno 'AAAA-MM-GG' o da un istante ISO con l'ora (nel fuso del telefono). */
+export function shortDate(value: string): string {
+  const date = value.length > 10 ? toISO(new Date(value)) : value;
+  return `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+}
+
 /** "Domenica 6 dicembre 2026" */
 export function dayLabel(date: string): string {
   return `${WEEKDAYS_LONG[weekdayIndex(date)]} ${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
