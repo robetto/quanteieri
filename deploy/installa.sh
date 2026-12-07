@@ -14,7 +14,7 @@ ENV=/etc/quanteieri/api.env
 
 if ss -ltn | grep -qE ':(80|443)\s' && ! systemctl is-active --quiet caddy; then
   echo "Le porte 80 o 443 sono già occupate da un altro programma (nginx, apache?)."
-  echo "Mi fermo: Caddy non potrebbe partire. Vedi deploy/README.md, 'Se c'è già un altro sito'."
+  echo "Mi fermo: Caddy non potrebbe partire. Vedi deploy/README.md, 'Se c'è già un altro programma sulle porte 80 e 443'."
   exit 1
 fi
 
@@ -66,7 +66,14 @@ bash "$APP/deploy/aggiorna.sh"
 systemctl start quanteieri-backup.timer
 
 echo "== Caddy"
-sed "s|DOMINIO|$DOMAIN|" "$APP/deploy/Caddyfile" > /etc/caddy/Caddyfile
+# Ogni sito ha il suo file in /etc/caddy/sites: così sullo stesso server possono starcene altri.
+mkdir -p /etc/caddy/sites
+if ! grep -qs '^import sites/\*\.caddy' /etc/caddy/Caddyfile; then
+  [ -f /etc/caddy/Caddyfile ] && cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.originale
+  printf '# Un file per ogni sito, nella cartella sites.\nimport sites/*.caddy\n' > /etc/caddy/Caddyfile
+fi
+sed "s|DOMINIO|$DOMAIN|" "$APP/deploy/Caddyfile" > /etc/caddy/sites/quanteieri.caddy
+caddy validate --config /etc/caddy/Caddyfile
 systemctl enable caddy
 systemctl reload caddy || systemctl restart caddy
 

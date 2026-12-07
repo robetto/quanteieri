@@ -11,6 +11,7 @@ Tutto quello che serve per mettere Quanteieri su un server Debian o Ubuntu.
 | Copie di sicurezza (ogni notte alle 3:30, tenute 14 giorni) | `/var/lib/quanteieri/backup` |
 | Segreto e impostazioni dell'API | `/etc/quanteieri/api.env` |
 | Contatti mostrati nella pagina Privacy | `/opt/quanteieri/web/.env.production.local` |
+| Configurazione di Caddy per questo sito | `/etc/caddy/sites/quanteieri.caddy` |
 
 - **Caddy** risponde su internet: procura da solo il certificato HTTPS, serve il sito (`web/dist`) e passa `/api` all'API.
 - **L'API** gira come servizio `quanteieri-api`, con un utente suo senza permessi, e ascolta solo in locale sulla porta 3000.
@@ -66,7 +67,13 @@ Conviene scaricarne una ogni tanto sul proprio computer:
 scp root@esempio.it:/var/lib/quanteieri/backup/quanteieri-*.db .
 ```
 
-## Se c'è già un altro sito
+## Altri siti sullo stesso server
+
+Il file principale `/etc/caddy/Caddyfile` contiene solo `import sites/*.caddy`: ogni sito ha il suo file
+in `/etc/caddy/sites`. Per aggiungerne uno si crea lì un file nuovo (per esempio `altro.caddy`) con il suo
+dominio, poi `systemctl reload caddy`. Se ha una sua API, deve usare una porta diversa dalla 3000.
+
+## Se c'è già un altro programma sulle porte 80 e 443
 
 `installa.sh` si ferma se le porte 80 o 443 sono già occupate (nginx, Apache…): due programmi non possono
 rispondere sulla stessa porta. In quel caso non si installa Caddy; si aggiunge a quello che c'è già un sito che:
