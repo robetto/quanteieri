@@ -39,7 +39,7 @@ export const AWARDS: Award[] = [
   { key: "serie-100", metric: "dayStreak", target: 100, title: "Inarrestabile", description: "Hai segnato 100 giorni di fila." },
 
   { key: "icone-tutte", metric: "distinctIcons", target: 10, title: "Collezionista", description: "Hai usato 10 icone diverse." },
-  { key: "giorno-pieno", metric: "maxItemsInDay", target: 10, title: "Giornata piena", description: "Hai messo 10 righe in un solo giorno." },
+  { key: "giorno-pieno", metric: "maxItemsInDay", target: 8, title: "Giornata piena", description: "Hai messo 8 righe in un solo giorno." },
   { key: "note-10", metric: "notes", target: 10, title: "Diario", description: "Hai scritto 10 note." },
   { key: "note-100", metric: "notes", target: 100, title: "Romanziere", description: "Hai scritto 100 note." },
   { key: "account", metric: "registered", target: 1, title: "Di casa", description: "Hai creato un account." },

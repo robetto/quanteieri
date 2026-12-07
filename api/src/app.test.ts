@@ -151,7 +151,7 @@ describe("giorni", () => {
     const { accessToken: token } = await register(call);
     assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { items: [{ icon: "drago" }] } })).status, 400);
     assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { items: [] } })).status, 400);
-    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { items: Array(11).fill({ icon: "ball" }) } })).status, 400);
+    assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { items: Array(9).fill({ icon: "ball" }) } })).status, 400);
     assert.equal((await call("PUT", "/entries/2026-02-30", { token, body: { items: [{ icon: "ball" }] } })).status, 400);
     assert.equal((await call("PUT", "/entries/2026-12-06", { token, body: { items: [{ icon: "ball", note: "x".repeat(501) }] } })).status, 400);
     assert.equal((await call("GET", "/entries?from=2026-12-31&to=2026-12-01", { token })).status, 400);

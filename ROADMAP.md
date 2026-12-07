@@ -46,7 +46,7 @@ Il codice delle fasi 2-9 è tutto nel ramo `main` (PR da #2 a #8, unite il 6 dic
 ## Fase 3: API, voci del calendario
 
 - [x] `GET /entries?from=&to=`: voci di un intervallo, massimo 400 giorni
-- [x] `PUT /entries/:date`: crea o sostituisce il giorno, da 1 a 10 righe, ognuna con un'icona e una nota facoltativa
+- [x] `PUT /entries/:date`: crea o sostituisce il giorno, da 1 a 8 righe, ognuna con un'icona e una nota facoltativa
 - [x] `DELETE /entries/:date`
 - [x] Validazione di data, icona e nota
 - [x] Si scrivono solo oggi e i giorni passati, fino a 5 anni indietro
@@ -67,7 +67,7 @@ Il codice delle fasi 2-9 è tutto nel ramo `main` (PR da #2 a #8, unite il 6 dic
 - [x] Calendario sempre della stessa misura: ogni mese è disegnato su 6 settimane
 - [x] Bottoni "Precedente" e "Successivo": fino a 5 anni indietro e 2 anni avanti, più "Oggi"
 - [x] Click su un giorno: il calendario si ingrandisce sul giorno, come nell'esempio
-- [x] Nel giorno ingrandito: fino a 10 righe, ognuna con un'icona e una nota facoltativa; la stessa icona può ripetersi
+- [x] Nel giorno ingrandito: fino a 8 righe, ognuna con un'icona e una nota facoltativa; la stessa icona può ripetersi
 - [x] Modifica e cancellazione di una voce
 - [x] Giorni futuri non cliccabili; oggi e i giorni passati sì
 - [x] Stati di caricamento ed errore
@@ -106,7 +106,7 @@ Traguardi che si ottengono usando il calendario, come i trofei di Reddit. Un pre
 - [x] API: `GET /awards` con i 19 premi, l'avanzamento e quelli appena ottenuti
 - [x] Premi per le aperture di fila (3, 7, 30, 100, 365 giorni)
 - [x] Premi per i giorni segnati (1, 5, 25, 100, 365) e per i giorni segnati di fila (3, 7, 30, 100)
-- [x] Premi speciali: 10 icone diverse, 10 righe in un giorno, 10 e 100 note, account creato
+- [x] Premi speciali: 10 icone diverse, 8 righe in un giorno, 10 e 100 note, account creato
 - [x] Pagina "Premi" con quelli ottenuti e l'avanzamento degli altri
 - [x] Annuncio in basso quando si ottiene un premio
 - [x] Provato in Chrome su schermo grande e telefono

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { useSearchParams } from 'react-router'
 import DayEditor, { type Box } from '../components/DayEditor'
 import { api } from '../lib/api'
@@ -17,8 +18,8 @@ type Opened = { date: string; transform: string; box: Box }
 
 /** Lato massimo, in pixel, del giorno ingrandito. */
 const ZOOM_SIZE = 640
-/** Altezza che serve al contenuto della scheda: icone da aggiungere, 10 righe, bottone. */
-const EDITOR_MIN_HEIGHT = 640
+/** Altezza che serve al contenuto della scheda: icone da aggiungere, 8 righe, bottone. */
+const EDITOR_MIN_HEIGHT = 570
 /** Oltre questo raggio gli angoli della scheda taglierebbero il contenuto. */
 const EDITOR_MAX_RADIUS = 56
 
@@ -80,8 +81,8 @@ export default function Calendar() {
     const whole = panel.current!.getBoundingClientRect()
     const width = Math.min(ZOOM_SIZE, area.width - 24, area.height - 24)
     const scale = width / card.width
-    // La scheda ingrandita può essere più bassa del contenuto (sul telefono, o oggi): allora si sporge.
-    const height = Math.max(card.height * scale, Math.min(EDITOR_MIN_HEIGHT, area.height - 24))
+    // La scheda ingrandita può essere più bassa del contenuto (caselle larghe e basse): allora si sporge.
+    const height = Math.min(area.height - 24, Math.max(card.height * scale, EDITOR_MIN_HEIGHT))
     const center = { x: area.left + area.width / 2, y: area.top + area.height / 2 }
     const pivot = { x: whole.left + whole.width / 2, y: whole.top + whole.height / 2 }
     const x = center.x - pivot.x - (card.left + card.width / 2 - pivot.x) * scale
@@ -124,11 +125,14 @@ export default function Calendar() {
           {month !== monthOf(now) && (
             <button type="button" className="button ghost" onClick={() => go(monthOf(now))}>Oggi</button>
           )}
-          <button type="button" className="button" disabled={month <= min} onClick={() => go(addMonths(month, -1))}>
-            Precedente
+          {/* Sul telefono le parole lasciano il posto alle frecce. */}
+          <button type="button" className="button step" aria-label="Mese precedente" disabled={month <= min} onClick={() => go(addMonths(month, -1))}>
+            <span aria-hidden="true">Precedente</span>
+            <CaretLeft weight="bold" aria-hidden="true" />
           </button>
-          <button type="button" className="button" disabled={month >= max} onClick={() => go(addMonths(month, 1))}>
-            Successivo
+          <button type="button" className="button step" aria-label="Mese successivo" disabled={month >= max} onClick={() => go(addMonths(month, 1))}>
+            <span aria-hidden="true">Successivo</span>
+            <CaretRight weight="bold" aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -175,13 +179,12 @@ export default function Calendar() {
                   <span className="date-day-of-week">{weekdayOf(date)}</span>
                 </div>
                 {icons.length > 0 && (
-                  <div className="date-icons" data-count={icons.length}>
+                  <div className="date-icons">
                     {icons.map(({ Icon }, i) => <Icon key={i} weight="duotone" aria-hidden="true" />)}
-                    {icons.length > 1 && <span className="date-more">+{icons.length - 1}</span>}
                   </div>
                 )}
                 {note && (
-                  // Con tante icone non c'è posto per il testo: resta solo il puntino.
+                  // Con due righe di icone non c'è posto per il testo: resta solo il puntino.
                   <div className={icons.length > 4 ? 'date-title compact' : 'date-title'}>
                     <span className="date-title-dot" />
                     <span className="date-title-text">{note}</span>

@@ -34,7 +34,7 @@ export const refreshBody = z.object({ refreshToken: z.string().min(1).max(200) }
 export const anonymousBody = z.object({ device: z.string().max(100).optional() }).optional();
 
 /** Quante righe (icona + nota) può avere al massimo un giorno. */
-export const MAX_ITEMS_PER_DAY = 10;
+export const MAX_ITEMS_PER_DAY = 8;
 
 /** Una riga del giorno: un'icona e, se si vuole, una nota. La stessa icona può comparire in più righe. */
 const entryItem = z.object({
