@@ -26,7 +26,7 @@ systemctl restart quanteieri-api
 
 for i in $(seq 1 20); do
   if curl -fsS http://127.0.0.1:3000/api/v1/health >/dev/null 2>&1; then
-    echo "API attiva. Versione: $(git log -1 --format='%h %s')"
+    echo "API attiva. Versione: $(as git log -1 --format='%h %s')"
     exit 0
   fi
   sleep 1
