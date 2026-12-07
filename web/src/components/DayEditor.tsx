@@ -22,7 +22,8 @@ type Props = {
 }
 
 /**
- * Il contenuto del giorno ingrandito: un elenco di righe, ognuna con un'icona e una nota facoltativa.
+ * Il contenuto del giorno ingrandito: le icone da aggiungere e, sotto, un elenco di righe,
+ * ognuna con un'icona e una nota facoltativa.
  * È disegnato sopra la scheda del calendario, che nel frattempo si è ingrandita fino a `box`.
  */
 export default function DayEditor({ date, box, entry, onSaved, onClose }: Props) {
@@ -117,6 +118,21 @@ export default function DayEditor({ date, box, entry, onSaved, onClose }: Props)
           <button type="button" className="close" aria-label="Chiudi" onClick={onClose}>×</button>
         </header>
 
+        <div className="icon-picker" role="group" aria-label="Aggiungi una riga con questa icona">
+          {ICONS.map(({ key, label, Icon }) => (
+            <button
+              key={key}
+              type="button"
+              aria-label={`Aggiungi ${label}`}
+              title={full ? `Massimo ${MAX_ITEMS_PER_DAY} righe` : label}
+              disabled={full}
+              onClick={() => add(key)}
+            >
+              <Icon weight="duotone" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+
         {rows.length > 0 ? (
           <ul ref={list} className="day-rows">
             {rows.map((row, i) => {
@@ -142,26 +158,9 @@ export default function DayEditor({ date, box, entry, onSaved, onClose }: Props)
           </ul>
         ) : (
           <p className="hint day-rows">
-            {entry
-              ? 'Hai tolto tutte le righe: con "Salva" il giorno torna vuoto.'
-              : "Scegli un'icona qui sotto per aggiungere una riga. Accanto a ognuna puoi scrivere una nota."}
+            {entry && 'Hai tolto tutte le righe: con "Salva" il giorno torna vuoto.'}
           </p>
         )}
-
-        <div className="day-add">
-          <p className="hint">
-            {full
-              ? `Hai raggiunto il massimo di ${MAX_ITEMS_PER_DAY} righe.`
-              : `Aggiungi una riga (${rows.length} di ${MAX_ITEMS_PER_DAY})`}
-          </p>
-          <div className="icon-picker" role="group" aria-label="Aggiungi una riga con questa icona">
-            {ICONS.map(({ key, label, Icon }) => (
-              <button key={key} type="button" aria-label={`Aggiungi ${label}`} title={label} disabled={full} onClick={() => add(key)}>
-                <Icon weight="duotone" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        </div>
 
         {error && <p className="error" role="alert">{error}</p>}
 

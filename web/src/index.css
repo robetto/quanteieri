@@ -249,13 +249,12 @@ textarea { resize: none; }
 .day-editor h2 { margin: 0; flex: 1; font-size: 1.05em; }
 .day-editor .close { flex-shrink: 0; width: 36px; height: 36px; font: inherit; font-size: 22px; line-height: 1; color: var(--ink); background: rgb(var(--glass) / 0.15); border: 1px solid rgb(var(--glass) / 0.25); border-radius: 50%; cursor: pointer; }
 /* Righe del giorno: icona, nota, tasto per togliere. Se sono tante scorre solo l'elenco. */
-.day-rows { flex: 1 1 0; min-height: 0; margin: 0; padding: 0 4px 0 0; list-style: none; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; scrollbar-color: rgb(var(--glass) / 0.4) transparent; }
-.day-rows li { display: flex; align-items: center; gap: 10px; }
-.day-row-icon { flex-shrink: 0; width: 34px; height: 34px; }
-.day-rows input { flex: 1; min-width: 0; padding: 8px 12px; }
-.day-rows .close { width: 30px; height: 30px; font-size: 18px; }
-.day-add { display: flex; flex-direction: column; gap: 6px; }
-.icon-picker { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.day-rows { flex: 1 1 0; min-height: 0; margin: 0; padding: 0 4px 0 0; list-style: none; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; scrollbar-color: rgb(var(--glass) / 0.4) transparent; }
+.day-rows li { flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+.day-row-icon { flex-shrink: 0; width: 30px; height: 30px; }
+.day-rows input { flex: 1; min-width: 0; padding: 6px 12px; }
+.day-rows .close { width: 28px; height: 28px; font-size: 18px; }
+.icon-picker { flex-shrink: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
 @media (max-width: 760px) { .icon-picker { grid-template-columns: repeat(5, minmax(0, 1fr)); } .icon-picker button { aspect-ratio: 1.6; } }
 .icon-picker button { aspect-ratio: 1; display: grid; place-items: center; padding: 0; color: var(--ink); background: rgb(var(--glass) / 0.1); border: 1px solid rgb(var(--glass) / 0.15); border-radius: 12px; cursor: pointer; transition: background-color 200ms, transform 200ms; }
 .icon-picker button:disabled { opacity: 0.35; cursor: default; }
