@@ -140,9 +140,13 @@ type ButtonProps = {
   /** `primary`: pieno, l'azione principale; `ghost`: senza bordo, l'azione meno importante. */
   variant?: 'default' | 'primary' | 'ghost';
   disabled?: boolean;
+  /** Più basso e con il testo più piccolo: i bottoni in fila, come la scelta del periodo. */
+  small?: boolean;
+  /** Per i bottoni che fanno da scelta: dice ai lettori di schermo qual è quello attivo. */
+  selected?: boolean;
 };
 
-export function Button({ label, onPress, variant = 'default', disabled }: ButtonProps) {
+export function Button({ label, onPress, variant = 'default', disabled, small, selected }: ButtonProps) {
   const theme = useTheme();
   const look =
     variant === 'primary'
@@ -152,13 +156,13 @@ export function Button({ label, onPress, variant = 'default', disabled }: Button
         : { backgroundColor: theme.glass(0.15), borderColor: theme.glass(0.25) };
   return (
     <PressableScale
-      style={[styles.button, look, disabled && styles.disabled]}
+      style={[styles.button, small && styles.buttonSmall, look, disabled && styles.disabled]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityState={{ disabled: !!disabled, selected }}
     >
-      <Text style={[styles.text, styles.buttonText, { color: variant === 'primary' ? theme.contrast : theme.ink }]}>
+      <Text style={[styles.text, styles.buttonText, small && styles.small, { color: variant === 'primary' ? theme.contrast : theme.ink }]}>
         {label}
       </Text>
     </PressableScale>
@@ -200,6 +204,7 @@ const styles = StyleSheet.create({
   error: { fontFamily: FONT.medium },
   panel: { padding: 24, gap: 14, borderRadius: 20, borderWidth: 1 },
   button: { paddingVertical: 12, paddingHorizontal: 18, borderRadius: 100, borderWidth: 1, alignItems: 'center' },
+  buttonSmall: { paddingVertical: 8, paddingHorizontal: 16 },
   buttonText: { fontFamily: FONT.medium },
   disabled: { opacity: 0.4 },
   field: { gap: 6 },
