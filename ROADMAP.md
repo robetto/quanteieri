@@ -1,6 +1,6 @@
 # Roadmap
 
-Stato aggiornato al 6 dicembre 2026. Quando uno step è finito, spunta la casella.
+Stato aggiornato al 7 dicembre 2026. Quando uno step è finito, spunta la casella.
 
 Ordine deciso: **prima il sito, completo e pubblicato; poi l'app Android.**
 Lo stile grafico riprende un esempio fornito all'inizio del progetto ("Click To Zoom Calendar").
@@ -15,7 +15,7 @@ Lo stile grafico riprende un esempio fornito all'inizio del progetto ("Click To 
 | 6 | Sito: statistiche | Fatta, da rivedere insieme |
 | 7 | Sito: impostazioni e temi | Fatta, da rivedere insieme |
 | 8 | Sito: premi | Fatta, da rivedere insieme |
-| 9 | Pubblicazione di API e sito sulla VPS | Da fare |
+| 9 | Pubblicazione di API e sito sulla VPS | In corso |
 | 10 | App Android | Solo l'accesso, il resto da fare |
 | 11 | Pubblicazione su Google Play | Da fare |
 | 12 | Icone personalizzate | Più avanti |
@@ -118,7 +118,7 @@ Va fatta prima della fase 11: l'app pubblicata deve parlare con un'API in HTTPS,
 
 I file sono pronti nella cartella [`deploy/`](deploy) ma **non sono ancora stati provati su un server vero**.
 
-- [ ] Dominio che punta alla VPS
+- [x] Dominio che punta alla VPS: `quanteieri.betto.ceo` (record A su GoDaddy, droplet DigitalOcean con Ubuntu 24.04)
 - [x] Avvio dell'API come servizio (systemd): `deploy/quanteieri-api.service`
 - [x] Caddy: HTTPS, file statici di `web/dist`, proxy di `/api` verso la porta 3000: `deploy/Caddyfile`
 - [x] File di configurazione di produzione (con `JWT_SECRET`) e cartella del database fuori dal repo
