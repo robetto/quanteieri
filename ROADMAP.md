@@ -149,9 +149,10 @@ Si prova sul telefono con Expo Go, collegata all'API di produzione (`app/.env`, 
 - [x] Impostazioni e temi: scelta del tema, cambio di email e password, esportazione, cancellazione dell'account
 - [x] Giorno ingrandito con il vetro sfocato, come sul sito (da Android 12; sui telefoni più vecchi resta scuro e pieno)
 - [ ] Confermare il nome del pacchetto in `app/app.json` (ora `com.quanteieri.app`): dopo il primo caricamento su Google Play non si può più cambiare
-- [ ] Icona, icona adattiva, splash e nome definitivi
-- [ ] `EXPO_PUBLIC_API_URL` che punta al dominio di produzione
-- [ ] Account Expo e `eas.json` con i profili di build (APK per le prove, AAB per lo store)
+- [ ] Icona, icona adattiva, splash e nome definitivi (proposta pronta: da confermare)
+- [x] `EXPO_PUBLIC_API_URL` che punta al dominio di produzione (nei profili di `app/eas.json`)
+- [x] `eas.json` con i profili di build (APK per le prove, AAB per lo store)
+- [ ] Account Expo e collegamento del progetto (`eas login`, `eas init`)
 - [ ] Prova dell'APK su un telefono vero, con l'API di produzione
 
 ## Fase 11: pubblicazione su Google Play
