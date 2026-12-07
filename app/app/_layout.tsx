@@ -6,8 +6,10 @@ import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { AppState, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import AwardToast from '../lib/AwardToast';
+import { recordVisit, resetAwards } from '../lib/awards';
 import { ThemeProvider, useTheme } from '../lib/theme';
 import { useSession } from '../lib/useSession';
 
@@ -16,7 +18,21 @@ SplashScreen.preventAutoHideAsync();
 
 function Screens() {
   const theme = useTheme();
-  const signedIn = useSession() !== null;
+  const userId = useSession()?.id ?? null;
+  const signedIn = userId !== null;
+
+  // Premi: a ogni utente si riparte da zero; l'apertura di oggi si segnala all'avvio
+  // e ogni volta che l'app torna in primo piano (può essere passata la mezzanotte).
+  useEffect(() => {
+    resetAwards();
+    if (!userId) return;
+    void recordVisit();
+    const sub = AppState.addEventListener('change', (status) => {
+      if (status === 'active') void recordVisit();
+    });
+    return () => sub.remove();
+  }, [userId]);
+
   return (
     <>
       <StatusBar style={theme.lightText ? 'light' : 'dark'} />
@@ -33,6 +49,7 @@ function Screens() {
         <Stack.Screen name="accedi" options={{ animation: 'fade_from_bottom' }} />
         <Stack.Screen name="registrati" options={{ animation: 'fade_from_bottom' }} />
       </Stack>
+      {signedIn && <AwardToast />}
     </>
   );
 }
