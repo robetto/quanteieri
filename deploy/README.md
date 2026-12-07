@@ -54,6 +54,7 @@ systemctl start quanteieri-backup        # una copia subito
 ```bash
 systemctl stop quanteieri-api
 cd /var/lib/quanteieri
+mv quanteieri.db quanteieri.db.prima   # il database attuale, da cancellare a ripristino riuscito
 rm -f quanteieri.db-wal quanteieri.db-shm
 cp backup/quanteieri-AAAA-MM-GG-HH-MM.db quanteieri.db
 chown quanteieri:quanteieri quanteieri.db

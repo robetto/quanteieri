@@ -15,7 +15,7 @@ Lo stile grafico riprende un esempio fornito all'inizio del progetto ("Click To 
 | 6 | Sito: statistiche | Fatta, da rivedere insieme |
 | 7 | Sito: impostazioni e temi | Fatta, da rivedere insieme |
 | 8 | Sito: premi | Fatta, da rivedere insieme |
-| 9 | Pubblicazione di API e sito sulla VPS | In corso |
+| 9 | Pubblicazione di API e sito sulla VPS | Fatta |
 | 10 | App Android | Solo l'accesso, il resto da fare |
 | 11 | Pubblicazione su Google Play | Da fare |
 | 12 | Icone personalizzate | Più avanti |
@@ -129,7 +129,7 @@ I file sono nella cartella [`deploy/`](deploy). Il sito è in linea dal 7 dicemb
 - [x] Pagina pubblica per chiedere la cancellazione dell'account e dei dati: `/elimina-account`
 - [x] Unire le PR in `main`: il server scarica il codice da lì
 - [x] Prima installazione sul server con `deploy/installa.sh` e prova del sito in HTTPS
-- [ ] Prova di ripristino di una copia di sicurezza
+- [x] Prova di ripristino di una copia di sicurezza
 
 ## Fase 10: app Android
 
