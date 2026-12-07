@@ -1,4 +1,5 @@
-# Va in /etc/caddy/Caddyfile. installa.sh sostituisce DOMINIO con il dominio vero.
+# Va in /etc/caddy/sites/quanteieri.caddy. installa.sh sostituisce DOMINIO con il dominio vero.
+# Il file principale /etc/caddy/Caddyfile contiene solo "import sites/*.caddy".
 # Caddy chiede e rinnova da solo il certificato HTTPS.
 DOMINIO {
 	encode zstd gzip
