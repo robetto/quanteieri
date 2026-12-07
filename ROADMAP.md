@@ -15,7 +15,7 @@ Lo stile grafico riprende un esempio fornito all'inizio del progetto ("Click To 
 | 6 | Sito: statistiche | Fatta, da rivedere insieme |
 | 7 | Sito: impostazioni e temi | Fatta, da rivedere insieme |
 | 8 | Sito: premi | Fatta, da rivedere insieme |
-| 9 | Pubblicazione di API e sito sulla VPS | In corso |
+| 9 | Pubblicazione di API e sito sulla VPS | Fatta |
 | 10 | App Android | Solo l'accesso, il resto da fare |
 | 11 | Pubblicazione su Google Play | Da fare |
 | 12 | Icone personalizzate | Più avanti |
@@ -116,7 +116,7 @@ Traguardi che si ottengono usando il calendario, come i trofei di Reddit. Un pre
 
 Va fatta prima della fase 11: l'app pubblicata deve parlare con un'API in HTTPS, e Google Play chiede due pagine web pubbliche.
 
-I file sono pronti nella cartella [`deploy/`](deploy) ma **non sono ancora stati provati su un server vero**.
+I file sono nella cartella [`deploy/`](deploy). Il sito è in linea dal 7 dicembre 2026 su <https://quanteieri.betto.ceo>.
 
 - [x] Dominio che punta alla VPS: `quanteieri.betto.ceo` (record A su GoDaddy, droplet DigitalOcean con Ubuntu 24.04)
 - [x] Avvio dell'API come servizio (systemd): `deploy/quanteieri-api.service`
@@ -128,8 +128,8 @@ I file sono pronti nella cartella [`deploy/`](deploy) ma **non sono ancora stati
 - [x] Pagina pubblica con l'informativa sulla privacy: `/privacy` (testo da rileggere insieme)
 - [x] Pagina pubblica per chiedere la cancellazione dell'account e dei dati: `/elimina-account`
 - [x] Unire le PR in `main`: il server scarica il codice da lì
-- [ ] Prima installazione sul server con `deploy/installa.sh` e prova del sito in HTTPS
-- [ ] Prova di ripristino di una copia di sicurezza
+- [x] Prima installazione sul server con `deploy/installa.sh` e prova del sito in HTTPS
+- [x] Prova di ripristino di una copia di sicurezza
 
 ## Fase 10: app Android
 
