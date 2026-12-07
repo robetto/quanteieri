@@ -17,8 +17,10 @@ type Opened = { date: string; transform: string; box: Box }
 
 /** Lato massimo, in pixel, del giorno ingrandito. */
 const ZOOM_SIZE = 640
-/** Altezza che serve al contenuto della scheda (qualche riga, icone da aggiungere, bottoni). */
-const EDITOR_MIN_HEIGHT = 520
+/** Altezza che serve al contenuto della scheda: icone da aggiungere, 10 righe, bottone. */
+const EDITOR_MIN_HEIGHT = 640
+/** Oltre questo raggio gli angoli della scheda taglierebbero il contenuto. */
+const EDITOR_MAX_RADIUS = 56
 
 export default function Calendar() {
   const now = today()
@@ -78,7 +80,7 @@ export default function Calendar() {
     const whole = panel.current!.getBoundingClientRect()
     const width = Math.min(ZOOM_SIZE, area.width - 24, area.height - 24)
     const scale = width / card.width
-    // Sul telefono la scheda ingrandita è bassa: il contenuto può sporgere sotto.
+    // La scheda ingrandita può essere più bassa del contenuto (sul telefono, o oggi): allora si sporge.
     const height = Math.max(card.height * scale, Math.min(EDITOR_MIN_HEIGHT, area.height - 24))
     const center = { x: area.left + area.width / 2, y: area.top + area.height / 2 }
     const pivot = { x: whole.left + whole.width / 2, y: whole.top + whole.height / 2 }
@@ -92,7 +94,7 @@ export default function Calendar() {
         top: center.y - height / 2,
         width,
         height,
-        radius: parseFloat(getComputedStyle(button.querySelector('.date')!).borderRadius) * scale,
+        radius: Math.min(EDITOR_MAX_RADIUS, parseFloat(getComputedStyle(button.querySelector('.date')!).borderRadius) * scale),
       },
     })
   }
