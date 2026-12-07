@@ -1,9 +1,22 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { CalendarBlank, ChartBar, GearSix } from 'phosphor-react-native';
+import { useTheme } from '../../lib/theme';
+import { FONT } from '../../lib/ui';
 
 export default function Layout() {
+  const theme = useTheme();
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: '#5b5bd6' }}>
+    <Tabs
+      screenOptions={{
+        // Ogni schermata disegna il suo sfondo e il suo titolo.
+        headerShown: false,
+        sceneStyle: { backgroundColor: theme.base },
+        tabBarActiveTintColor: theme.ink,
+        tabBarInactiveTintColor: theme.glass(0.55),
+        tabBarLabelStyle: { fontFamily: FONT.medium, fontSize: 11 },
+        tabBarStyle: { backgroundColor: theme.contrast, borderTopColor: theme.glass(0.15) },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{ title: 'Calendario', tabBarIcon: ({ color, size }) => <CalendarBlank color={color as string} size={size} /> }}
