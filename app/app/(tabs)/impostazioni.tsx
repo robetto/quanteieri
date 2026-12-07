@@ -395,7 +395,7 @@ export default function Settings() {
         <Panel order={1}>
           <Txt variant="heading" accessibilityRole="header">Account</Txt>
           <Txt variant="soft">
-            Stai usando l'app come ospite: i tuoi giorni sono legati a questo telefono. Con un account li ritrovi su ogni
+            Stai usando l&apos;app come ospite: i tuoi giorni sono legati a questo telefono. Con un account li ritrovi su ogni
             dispositivo, e quelli che hai già segnato restano.
           </Txt>
           <Button label="Crea un account" variant="primary" onPress={() => router.push('/registrati')} />

@@ -2,6 +2,7 @@ import { Rubik_400Regular } from '@expo-google-fonts/rubik/400Regular';
 import { Rubik_500Medium } from '@expo-google-fonts/rubik/500Medium';
 import { Rubik_700Bold } from '@expo-google-fonts/rubik/700Bold';
 import { useFonts } from 'expo-font';
+import { BlurTargetView } from 'expo-blur';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -10,6 +11,7 @@ import { AppState, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import AwardToast from '../lib/AwardToast';
 import { recordVisit, resetAwards } from '../lib/awards';
+import { OverlayHost, blurTarget } from '../lib/overlay';
 import { ThemeProvider, useTheme } from '../lib/theme';
 import { useSession } from '../lib/useSession';
 
@@ -38,6 +40,8 @@ function Screens() {
       <StatusBar style={theme.lightText ? 'light' : 'dark'} />
       {/* Ogni schermata disegna il suo sfondo e il suo titolo: niente barra in cima. */}
       {/* Le schermate si danno il cambio in dissolvenza; accesso e registrazione salgono dal basso. */}
+      {/* Le schermate stanno in un contenitore che il giorno ingrandito può sfocare. */}
+      <BlurTargetView ref={blurTarget} style={styles.flex}>
       <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: theme.base } }}>
         {/* Senza sessione (primo avvio, dopo "Esci") si vede solo il benvenuto. */}
         <Stack.Protected guard={signedIn} redirectTo="/benvenuto">
@@ -49,6 +53,8 @@ function Screens() {
         <Stack.Screen name="accedi" options={{ animation: 'fade_from_bottom' }} />
         <Stack.Screen name="registrati" options={{ animation: 'fade_from_bottom' }} />
       </Stack>
+      </BlurTargetView>
+      <OverlayHost />
       {signedIn && <AwardToast />}
     </>
   );
