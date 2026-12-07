@@ -1,6 +1,7 @@
+import { BlurView } from 'expo-blur';
 import { X } from 'phosphor-react-native';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Keyboard, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated, {
   FadeIn, FadeInDown, FadeOut, LinearTransition, ZoomIn, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming,
 } from 'react-native-reanimated';
@@ -9,6 +10,7 @@ import { ApiError, api } from './api';
 import { dayLabel, weekdayOf } from './dates';
 import { ICONS, ICON_BY_KEY, MAX_ITEMS_PER_DAY, type Entry } from './icons';
 import { PressableScale, SPRING, SPRING_SOFT, haptic } from './motion';
+import { blurTarget } from './overlay';
 import { useTheme } from './theme';
 import { Button, FONT, RoundButton, Txt } from './ui';
 
@@ -16,6 +18,8 @@ const NOTE_MAX = 500;
 /** Altezza che serve alla scheda: icone da aggiungere, 8 righe, bottone. */
 const CARD_HEIGHT = 600;
 const MARGIN = 12;
+/** Prima di Android 12 la sfocatura costa troppo: lì la scheda resta scura e piena. */
+const CAN_BLUR = Platform.OS !== 'android' || Number(Platform.Version) >= 31;
 
 /** Un rettangolo sullo schermo: dove sta la casella del giorno prima dello zoom. */
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -83,6 +87,15 @@ export default function DayEditor({ date, from, entry, insets, onSaved, onClosed
     });
   }
 
+  // Il tasto "indietro" di Android chiude la scheda invece di uscire dall'app.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      close();
+      return true;
+    });
+    return () => sub.remove();
+  });
+
   const backdrop = useAnimatedStyle(() => ({ opacity: open.value }));
   const card = useAnimatedStyle(() => {
     // Con la tastiera aperta la scheda finisce sopra di lei.
@@ -143,16 +156,26 @@ export default function DayEditor({ date, from, entry, insets, onSaved, onClosed
   }
 
   return (
-    <Modal transparent visible animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+    <>
       {/* Tocco fuori dalla scheda: si torna al mese. */}
       <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Chiudi" accessibilityRole="button">
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdrop]} />
       </Pressable>
 
       <Animated.View
-        style={[styles.card, { backgroundColor: theme.shade(0.92), borderColor: theme.glass(0.25) }, card]}
+        style={[styles.card, { backgroundColor: theme.shade(CAN_BLUR ? 0.35 : 0.92), borderColor: theme.glass(0.25) }, card]}
         accessibilityViewIsModal
       >
+        {/* Il vetro: dietro la scheda il calendario si vede sfocato. */}
+        {CAN_BLUR && (
+          <BlurView
+            style={StyleSheet.absoluteFill}
+            blurTarget={blurTarget}
+            blurMethod="dimezisBlurViewSdk31Plus"
+            intensity={70}
+            tint={theme.lightText ? 'dark' : 'light'}
+          />
+        )}
         <Animated.View style={[styles.content, content]}>
           <View style={styles.header}>
             <View style={[styles.pill, { borderColor: theme.glass(0.2), backgroundColor: theme.glass(0.08) }]}>
@@ -238,7 +261,7 @@ export default function DayEditor({ date, from, entry, insets, onSaved, onClosed
           <Button label="Salva" variant="primary" onPress={save} disabled={busy || (rows.length === 0 && !entry)} />
         </Animated.View>
       </Animated.View>
-    </Modal>
+    </>
   );
 }
 

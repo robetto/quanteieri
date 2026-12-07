@@ -147,7 +147,7 @@ Si prova sul telefono con Expo Go, collegata all'API di produzione (`app/.env`, 
 - [x] Statistiche
 - [x] Premi, con la segnalazione dell'apertura giornaliera e l'annuncio del premio
 - [x] Impostazioni e temi: scelta del tema, cambio di email e password, esportazione, cancellazione dell'account
-- [ ] Giorno ingrandito con il vetro sfocato, come sul sito (ora è scuro e pieno)
+- [x] Giorno ingrandito con il vetro sfocato, come sul sito (da Android 12; sui telefoni più vecchi resta scuro e pieno)
 - [ ] Confermare il nome del pacchetto in `app/app.json` (ora `com.quanteieri.app`): dopo il primo caricamento su Google Play non si può più cambiare
 - [ ] Icona, icona adattiva, splash e nome definitivi
 - [ ] `EXPO_PUBLIC_API_URL` che punta al dominio di produzione

@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../../lib/api';
 import { refreshAwards } from '../../lib/awards';
 import DayEditor, { type Rect } from '../../lib/DayEditor';
+import { Overlay } from '../../lib/overlay';
 import {
   GRID_WEEKS, WEEKDAYS, addMonths, isEditable, monthGrid, monthLabel, monthLimits, monthOf, monthRange, today, type Cell,
 } from '../../lib/dates';
@@ -224,6 +225,7 @@ export default function Calendar() {
       </Animated.View>
 
       {opened && (
+        <Overlay>
         <DayEditor
           key={opened.date}
           date={opened.date}
@@ -233,6 +235,7 @@ export default function Calendar() {
           onSaved={(entry) => update(opened.date, entry)}
           onClosed={() => setOpened(null)}
         />
+        </Overlay>
       )}
     </Screen>
   );
