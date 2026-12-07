@@ -120,6 +120,9 @@ main > section.awards { max-width: 860px; margin-top: 2vh; }
 @keyframes toast-in { from { opacity: 0; translate: -50% 20px; } }
 .award-toast .close { flex-shrink: 0; width: 32px; height: 32px; font: inherit; font-size: 20px; line-height: 1; color: var(--ink); background: rgb(var(--glass) / 0.15); border: 1px solid rgb(var(--glass) / 0.25); border-radius: 50%; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .award-toast { animation: none; } }
+/* Invito a scaricare l'app: stesso aspetto, ma sotto all'annuncio di un premio. */
+.app-toast { z-index: 4; animation-delay: 1.2s; }
+.app-toast-logo { flex-shrink: 0; width: 48px; height: 40px; background: var(--ink); -webkit-mask: url(/logo.svg) center / contain no-repeat; mask: url(/logo.svg) center / contain no-repeat; }
 
 /* Impostazioni */
 main > section.settings { max-width: 760px; margin-top: 2vh; }

@@ -148,8 +148,8 @@ Si prova sul telefono con Expo Go, collegata all'API di produzione (`app/.env`, 
 - [x] Premi, con la segnalazione dell'apertura giornaliera e l'annuncio del premio
 - [x] Impostazioni e temi: scelta del tema, cambio di email e password, esportazione, cancellazione dell'account
 - [x] Giorno ingrandito con il vetro sfocato, come sul sito (da Android 12; sui telefoni più vecchi resta scuro e pieno)
-- [ ] Confermare il nome del pacchetto in `app/app.json` (ora `com.quanteieri.app`): dopo il primo caricamento su Google Play non si può più cambiare
-- [ ] Logo "QI" (la gambetta della Q è una sega, la I è seghettata): icona, icona adattiva e splash dell'app, icona e logo del sito (da confermare)
+- [x] Nome del pacchetto confermato: `com.quanteieri.app` (dopo il primo caricamento su Google Play non si può più cambiare)
+- [x] Logo "QI" (la gambetta della Q è una sega, la I è seghettata): icona, icona adattiva e splash dell'app, icona e logo del sito
 - [x] `EXPO_PUBLIC_API_URL` che punta al dominio di produzione (nei profili di `app/eas.json`)
 - [x] `eas.json` con i profili di build (APK per le prove, AAB per lo store)
 - [ ] Account Expo e collegamento del progetto (`eas login`, `eas init`)
@@ -167,6 +167,7 @@ Si prova sul telefono con Expo Go, collegata all'API di produzione (`app/.env`, 
 - [ ] Test chiuso: se l'account sviluppatore è personale e creato dopo il 13 novembre 2023, servono almeno 12 tester per 14 giorni prima di poter chiedere la produzione
 - [ ] Account di servizio Google per caricare le versioni successive con `eas submit`
 - [ ] Invio in revisione e rilascio in produzione
+- [ ] Accendere sul sito l'invito a scaricare l'app (già pronto, solo su Android): `VITE_APP_URL` con l'indirizzo di Google Play in `web/.env.production`
 - [ ] Procedura per gli aggiornamenti: aumento di `versionCode`, build, invio
 
 ## Fase 12: icone personalizzate (più avanti)
