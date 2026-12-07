@@ -6,10 +6,12 @@ import { router } from 'expo-router';
 import { CaretLeft } from 'phosphor-react-native';
 import type { ReactNode } from 'react';
 import {
-  KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
 } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { PressableScale } from './motion';
 import { useTheme } from './theme';
 
 /** I nomi dei caratteri caricati in app/_layout.tsx. */
@@ -48,15 +50,9 @@ export function Screen({ children, title, back, scroll, centered, edges = ['top'
   const header = (title || back) && (
     <View style={styles.header}>
       {back && (
-        <Pressable
-          style={[styles.round, { backgroundColor: theme.glass(0.15), borderColor: theme.glass(0.25) }]}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-          accessibilityRole="button"
-          accessibilityLabel="Indietro"
-          hitSlop={8}
-        >
+        <RoundButton label="Indietro" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
           <CaretLeft color={theme.ink} size={18} weight="bold" />
-        </Pressable>
+        </RoundButton>
       )}
       {title && <Txt variant="title" accessibilityRole="header">{title}</Txt>}
     </View>
@@ -93,13 +89,48 @@ export function Screen({ children, title, back, scroll, centered, edges = ['top'
   );
 }
 
-/** Pannello di vetro. */
-export function Panel({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+/** Bottone tondo con dentro un'icona: indietro, chiudi, mese precedente. */
+export function RoundButton({ label, onPress, disabled, children, size = 40 }: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  children: ReactNode;
+  size?: number;
+}) {
   const theme = useTheme();
   return (
-    <View style={[styles.panel, { backgroundColor: theme.glass(0.15), borderColor: theme.glass(0.15) }, style]}>
+    <PressableScale
+      style={[
+        styles.round,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.glass(0.15), borderColor: theme.glass(0.25) },
+        disabled && styles.disabled,
+      ]}
+      scaleTo={0.85}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      hitSlop={8}
+    >
       {children}
-    </View>
+    </PressableScale>
+  );
+}
+
+/**
+ * Pannello di vetro. Compare salendo dal basso; con più pannelli nella stessa schermata
+ * `order` (0, 1, 2...) li fa arrivare uno dopo l'altro.
+ */
+export function Panel({ children, style, order = 0 }: { children: ReactNode; style?: StyleProp<ViewStyle>; order?: number }) {
+  const theme = useTheme();
+  return (
+    <Animated.View
+      entering={FadeInDown.delay(60 + order * 70).springify().damping(18).stiffness(180)}
+      style={[styles.panel, { backgroundColor: theme.glass(0.15), borderColor: theme.glass(0.15) }, style]}
+    >
+      {children}
+    </Animated.View>
   );
 }
 
@@ -120,8 +151,8 @@ export function Button({ label, onPress, variant = 'default', disabled }: Button
         ? { backgroundColor: 'transparent', borderColor: 'transparent' }
         : { backgroundColor: theme.glass(0.15), borderColor: theme.glass(0.25) };
   return (
-    <Pressable
-      style={({ pressed }) => [styles.button, look, pressed && styles.pressed, disabled && styles.disabled]}
+    <PressableScale
+      style={[styles.button, look, disabled && styles.disabled]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
@@ -130,7 +161,7 @@ export function Button({ label, onPress, variant = 'default', disabled }: Button
       <Text style={[styles.text, styles.buttonText, { color: variant === 'primary' ? theme.contrast : theme.ink }]}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -159,7 +190,7 @@ const styles = StyleSheet.create({
   centered: { justifyContent: 'center' },
   center: { textAlign: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 40 },
-  round: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  round: { borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: FONT.regular, fontSize: 16 },
   body: {},
   title: { fontFamily: FONT.medium, fontSize: 24 },
@@ -170,7 +201,6 @@ const styles = StyleSheet.create({
   panel: { padding: 24, gap: 14, borderRadius: 20, borderWidth: 1 },
   button: { paddingVertical: 12, paddingHorizontal: 18, borderRadius: 100, borderWidth: 1, alignItems: 'center' },
   buttonText: { fontFamily: FONT.medium },
-  pressed: { opacity: 0.75 },
   disabled: { opacity: 0.4 },
   field: { gap: 6 },
   input: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1 },

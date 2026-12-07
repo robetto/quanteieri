@@ -6,6 +6,8 @@ import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider, useTheme } from '../lib/theme';
 import { useSession } from '../lib/useSession';
 
@@ -19,7 +21,8 @@ function Screens() {
     <>
       <StatusBar style={theme.lightText ? 'light' : 'dark'} />
       {/* Ogni schermata disegna il suo sfondo e il suo titolo: niente barra in cima. */}
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.base } }}>
+      {/* Le schermate si danno il cambio in dissolvenza; accesso e registrazione salgono dal basso. */}
+      <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: theme.base } }}>
         {/* Senza sessione (primo avvio, dopo "Esci") si vede solo il benvenuto. */}
         <Stack.Protected guard={signedIn} redirectTo="/benvenuto">
           <Stack.Screen name="(tabs)" />
@@ -27,8 +30,8 @@ function Screens() {
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="benvenuto" />
         </Stack.Protected>
-        <Stack.Screen name="accedi" />
-        <Stack.Screen name="registrati" />
+        <Stack.Screen name="accedi" options={{ animation: 'fade_from_bottom' }} />
+        <Stack.Screen name="registrati" options={{ animation: 'fade_from_bottom' }} />
       </Stack>
     </>
   );
@@ -45,8 +48,12 @@ export default function RootLayout() {
   // Se il carattere non si carica l'app parte lo stesso, con quello del telefono.
   if (!ready) return null;
   return (
-    <ThemeProvider>
-      <Screens />
-    </ThemeProvider>
+    <GestureHandlerRootView style={styles.flex}>
+      <ThemeProvider>
+        <Screens />
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ flex: { flex: 1 } });
