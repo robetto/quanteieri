@@ -16,7 +16,7 @@ Le build si fanno nel cloud con EAS; i profili sono in `eas.json` e puntano all'
 
 ```bash
 npx eas-cli@latest login                                  # una volta sola
-npx eas-cli@latest init                                   # una volta sola: collega il progetto all'account Expo
+npx eas-cli@latest init                                   # una volta sola: collega il progetto @bertadev/quanteieri
 npx eas-cli@latest build -p android --profile preview     # APK da installare sul telefono
 npx eas-cli@latest build -p android --profile production  # AAB per Google Play
 ```

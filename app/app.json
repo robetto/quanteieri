@@ -2,6 +2,7 @@
   "expo": {
     "name": "Quanteieri",
     "slug": "quanteieri",
+    "owner": "bertadev",
     "version": "1.0.0",
     "runtimeVersion": {
       "policy": "fingerprint"
