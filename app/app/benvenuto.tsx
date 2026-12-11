@@ -1,12 +1,15 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ApiError, PRIVACY_URL, continueAsGuest } from '../lib/api';
+import { useTheme } from '../lib/theme';
 import { Button, Panel, Screen, Txt } from '../lib/ui';
 
 /** Prima schermata per chi non ha una sessione: accesso, registrazione oppure ospite. */
 export default function Welcome() {
+  const theme = useTheme();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +32,7 @@ export default function Welcome() {
   return (
     <Screen centered edges={['top', 'bottom', 'left', 'right']}>
       <Panel>
+        <Image source={require('../assets/logo.png')} style={styles.logo} tintColor={theme.ink} contentFit="contain" accessible={false} />
         <Txt variant="title" center accessibilityRole="header">Quanteieri</Txt>
         <Txt variant="soft" center>
           Per ogni giorno scegli una o più icone e, se vuoi, scrivi una nota accanto a ognuna.
@@ -51,6 +55,7 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
+  logo: { width: 120, height: 96, alignSelf: 'center' },
   actions: { gap: 12, marginVertical: 12 },
   link: { textDecorationLine: 'underline' },
 });

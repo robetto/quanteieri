@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, NavLink, Route, Routes } from 'react-router'
+import AppToast from './components/AppToast'
 import AwardToast from './components/AwardToast'
 import { logout } from './lib/api'
 import { recordVisit, resetAwards } from './lib/awards'
@@ -76,6 +77,7 @@ export default function App() {
           )}
         </Routes>
       </main>
+      <AppToast />
       {user && <AwardToast />}
     </div>
   )

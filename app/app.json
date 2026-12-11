@@ -2,7 +2,16 @@
   "expo": {
     "name": "Quanteieri",
     "slug": "quanteieri",
+    "owner": "bertadev",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/0f7e8904-9184-4cfb-abf5-7b5625436250"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -11,7 +20,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#9a2a6e",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -26,10 +35,22 @@
       "expo-router",
       "expo-secure-store",
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#9a2a6e"
+        }
+      ],
       "expo-image",
       "expo-sharing"
     ],
-    "scheme": "quanteieri"
+    "scheme": "quanteieri",
+    "extra": {
+      "eas": {
+        "projectId": "0f7e8904-9184-4cfb-abf5-7b5625436250"
+      }
+    }
   }
 }
