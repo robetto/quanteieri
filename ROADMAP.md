@@ -153,8 +153,8 @@ Si prova sul telefono con Expo Go, collegata all'API di produzione (`app/.env`, 
 - [x] `EXPO_PUBLIC_API_URL` che punta al dominio di produzione (nei profili di `app/eas.json`)
 - [x] `eas.json` con i profili di build (APK per le prove, AAB per lo store)
 - [x] Aggiornamenti al volo con EAS Update: `expo-updates`, canali `preview` e `production`, `runtimeVersion` a impronta (fingerprint)
-- [ ] Account Expo e collegamento del progetto (`eas login`, `eas init`)
-- [ ] Collegare gli aggiornamenti al progetto Expo (`eas update:configure`), prima della prima build
+- [x] Account Expo e collegamento del progetto: @bertadev/quanteieri, projectId in `app/app.json`
+- [x] Collegare gli aggiornamenti al progetto Expo (`updates.url` in `app/app.json`)
 - [ ] Prova dell'APK su un telefono vero, con l'API di produzione
 - [ ] Prova di un aggiornamento al volo (`npm run update:preview`) sull'APK installato
 

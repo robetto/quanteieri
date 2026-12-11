@@ -35,6 +35,6 @@ npm run update:production   # per chi ha l'app da Google Play (profilo productio
 - `runtimeVersion` usa la politica `fingerprint`: se cambia qualcosa di nativo (nuova libreria nativa, permessi, versione di Expo, icona o splash) gli aggiornamenti al volo non arrivano più alle app vecchie e serve una nuova build.
 - Gli aggiornamenti usano l'API di produzione, scritta in `.env.production`.
 
-Una volta sola, dopo `eas init`, serve `npx eas-cli@latest update:configure`: aggiunge in `app.json` l'indirizzo degli aggiornamenti (`updates.url`). Le build fatte prima di questo passo non ricevono aggiornamenti al volo.
+Il progetto Expo è @bertadev/quanteieri: projectId e indirizzo degli aggiornamenti (`updates.url`) sono già in `app.json`. Le build fatte prima dell'11 dicembre 2026 non ricevono aggiornamenti al volo.
 
 Icona, icona adattiva e splash si rigenerano con `assets/sorgenti/icona.mjs` (serve Chrome avviato con `--remote-debugging-port=9333`).
