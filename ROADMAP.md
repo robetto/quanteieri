@@ -1,6 +1,6 @@
 # Roadmap
 
-Stato aggiornato al 7 dicembre 2026. Quando uno step è finito, spunta la casella.
+Stato aggiornato all'11 dicembre 2026. Quando uno step è finito, spunta la casella.
 
 Ordine deciso: **prima il sito, completo e pubblicato; poi l'app Android.**
 Lo stile grafico riprende un esempio fornito all'inizio del progetto ("Click To Zoom Calendar").
@@ -152,8 +152,11 @@ Si prova sul telefono con Expo Go, collegata all'API di produzione (`app/.env`, 
 - [x] Logo "QI" (la gambetta della Q è una sega, la I è seghettata): icona, icona adattiva e splash dell'app, icona e logo del sito
 - [x] `EXPO_PUBLIC_API_URL` che punta al dominio di produzione (nei profili di `app/eas.json`)
 - [x] `eas.json` con i profili di build (APK per le prove, AAB per lo store)
+- [x] Aggiornamenti al volo con EAS Update: `expo-updates`, canali `preview` e `production`, `runtimeVersion` a impronta (fingerprint)
 - [ ] Account Expo e collegamento del progetto (`eas login`, `eas init`)
+- [ ] Collegare gli aggiornamenti al progetto Expo (`eas update:configure`), prima della prima build
 - [ ] Prova dell'APK su un telefono vero, con l'API di produzione
+- [ ] Prova di un aggiornamento al volo (`npm run update:preview`) sull'APK installato
 
 ## Fase 11: pubblicazione su Google Play
 

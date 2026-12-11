@@ -21,4 +21,20 @@ npx eas-cli@latest build -p android --profile preview     # APK da installare su
 npx eas-cli@latest build -p android --profile production  # AAB per Google Play
 ```
 
+## Aggiornamenti al volo (EAS Update)
+
+Le modifiche al codice JavaScript dell'app (schermate, grafica, logica) arrivano ai telefoni senza nuova build e senza passare da Google Play:
+
+```bash
+npm run update:preview      # per chi ha l'APK di prova (profilo preview)
+npm run update:production   # per chi ha l'app da Google Play (profilo production)
+```
+
+- L'app controlla gli aggiornamenti a ogni apertura e li scarica in sottofondo: la novità si vede all'apertura successiva.
+- Ogni build è legata a un canale (`preview` o `production`, in `eas.json`): un aggiornamento raggiunge solo le app del suo canale.
+- `runtimeVersion` usa la politica `fingerprint`: se cambia qualcosa di nativo (nuova libreria nativa, permessi, versione di Expo, icona o splash) gli aggiornamenti al volo non arrivano più alle app vecchie e serve una nuova build.
+- Gli aggiornamenti usano l'API di produzione, scritta in `.env.production`.
+
+Una volta sola, dopo `eas init`, serve `npx eas-cli@latest update:configure`: aggiunge in `app.json` l'indirizzo degli aggiornamenti (`updates.url`). Le build fatte prima di questo passo non ricevono aggiornamenti al volo.
+
 Icona, icona adattiva e splash si rigenerano con `assets/sorgenti/icona.mjs` (serve Chrome avviato con `--remote-debugging-port=9333`).
